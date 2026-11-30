@@ -44,12 +44,17 @@ h1 span { color: #4a8a68; }
 .primary:hover { background: #153d2e; }
 .plain { border-color: #aabfb2; }
 .plain:hover { background: #e4eee7; }
-.snapshot, .snapshot > div + div { border-top: 1px solid var(--line); }
-.snapshot > div { padding: 15px 0 17px; }
-.snapshot > div:last-child { padding-bottom: 2px; }
-.snapshot strong { font: 51px/.95 var(--serif); letter-spacing: -.035em; }
-.snapshot small { font: 600 .9rem var(--sans); letter-spacing: 0; color: var(--green); }
-.snapshot p { margin-top: 6px; font-size: .91rem; color: var(--muted); }
+
+.project-links { padding: clamp(17px, 3vw, 29px); border: 1px solid var(--line); border-radius: 10px; background: #edf2eb; }
+.project-links > p { margin-bottom: 11px; }
+.project-shortcut { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.project-shortcut:last-child { padding-bottom: 2px; }
+.project-shortcut span:first-child { min-width: 0; }
+.project-shortcut strong { display: block; font: clamp(1.39rem, 2.5vw, 2rem)/1.04 var(--serif); }
+.project-shortcut small { display: block; margin-top: 5px; color: var(--muted); font-size: .79rem; line-height: 1.4; }
+.shortcut-arrow { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #abc1b2; border-radius: 50%; color: var(--green); }
+.project-shortcut:hover strong { color: var(--green); }
+.project-shortcut:hover .shortcut-arrow { color: white; border-color: var(--green); background: var(--green); }
 
 .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 20px; margin-bottom: 23px; border-top: 1px solid var(--line); }
 h2 { font-size: clamp(2.85rem, 5.2vw, 4.3rem); letter-spacing: -.025em; }
@@ -90,11 +95,6 @@ dd { grid-area: details; color: var(--muted); font-size: .91rem; }
   .nav-resume { grid-row: 1; grid-column: 2; }
   .hero { grid-template-columns: 1fr; gap: 38px; padding-block: 55px 53px; }
   h1 { font-size: clamp(4.6rem, 17.2vw, 6.7rem); }
-  .snapshot { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
-  .snapshot > div + div { border-top: 0; }
-  .snapshot strong { font-size: 42px; }
-  .snapshot small { display: block; margin-top: 4px; font-size: .74rem; }
-  .snapshot p { font-size: .75rem; line-height: 1.4; }
   .project { padding: 21px; }
   .project-visual { padding: 7px; }
   .section-heading { align-items: end; }
