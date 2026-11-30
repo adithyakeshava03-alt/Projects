@@ -13,6 +13,24 @@ DATA = Path(__file__).resolve().parent / "data"
 MARKET_MODE = "Real fund NAVs"
 cached_market_navs = st.cache_data(ttl=3600, show_spinner="Loading published fund NAVs…")(load_market_navs)
 
+
+def return_cell_style(value):
+    if pd.isna(value):
+        return ""
+    if abs(value) < 0.00005:
+        return "background-color: #fff1bf; color: #634800"
+    if value < 0:
+        return "background-color: #f9dadd; color: #7b2029"
+    return "background-color: #d5efdf; color: #155732"
+
+
+def render_return_table(returns):
+    styled = returns.style.format(
+        lambda value: "0.00%" if abs(value) < 0.00005 else f"{value:.2%}",
+        na_rep="N/A",
+    ).map(return_cell_style)
+    st.dataframe(styled)
+
 st.set_page_config(page_title="Portfolio Performance", layout="wide")
 st.title("Mutual Fund Portfolio Performance")
 st.caption("Compare portfolio growth, trailing returns, and benchmark performance.")
@@ -80,8 +98,9 @@ st.subheader("Growth of 100")
 st.line_chart(growth.div(growth.iloc[0]).mul(100))
 st.subheader("Trailing returns")
 st.caption(f"As of {end}. Uses portfolio history through the end date.")
+st.caption("Return colors: green = gain · red = loss · amber = rounds to 0.00%.")
 trailing = history.apply(trailing_returns).T
-st.dataframe(trailing.style.format("{:.2%}", na_rep="N/A"))
+render_return_table(trailing)
 
 st.subheader("Calendar year returns")
 year_end = history.groupby(history.index.year).tail(1)
@@ -95,7 +114,7 @@ else:
         else str(date.year)
         for date in yearly.index
     ]
-    st.dataframe(yearly.style.format("{:.2%}", na_rep="N/A"))
+    render_return_table(yearly)
 
 st.subheader("Returns between rebalances")
 periodic = history.loc[history.index.intersection(rebalances)].pct_change(fill_method=None).iloc[1:]
@@ -103,7 +122,7 @@ if periodic.empty:
     st.info("Returns appear after the second observed rebalance.")
 else:
     periodic.index = periodic.index.strftime("%Y-%m-%d")
-    st.dataframe(periodic.style.format("{:.2%}", na_rep="N/A"))
+    render_return_table(periodic)
 
 st.subheader("Month-over-month returns")
 month_end = history.groupby(history.index.to_period("M")).tail(1)
@@ -117,4 +136,4 @@ else:
         else f"{date:%b %Y}"
         for date in monthly.index
     ]
-    st.dataframe(monthly.style.format("{:.2%}", na_rep="N/A"))
+    render_return_table(monthly)

@@ -1,5 +1,7 @@
 # Mutual Fund Portfolio Performance Dashboard
 
+**[Open the live Streamlit demo](https://mutual-fund-dashboard-kpbu2ynlrqzkr2hlwcnaru.streamlit.app/)**
+
 During my MIRA Money internship, I co-developed a Python and Streamlit workflow that combined Excel allocation files with historical mutual fund net asset values (NAVs) to automate return reporting and benchmark comparisons.
 
 This standalone demo uses invented portfolio allocations and fetches actual historical Indian mutual fund NAVs from [MFapi.in](https://www.mfapi.in/docs/). The Streamlit entry point is [`app.py`](app.py).
