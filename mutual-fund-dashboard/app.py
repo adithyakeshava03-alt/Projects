@@ -1,0 +1,102 @@
+"""Compare portfolio growth and returns using local allocation and NAV files."""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+from performance import load_allocations, load_navs, portfolio_value, trailing_returns
+
+DATA = Path(__file__).resolve().parent / "data"
+
+st.set_page_config(page_title="Portfolio Performance", layout="wide")
+st.title("Mutual Fund Portfolio Performance")
+st.caption("Compare portfolio growth, trailing returns, and benchmark performance.")
+
+with st.sidebar:
+    mode = st.radio("Data source", ["Synthetic demo", "Upload files"])
+    if mode == "Synthetic demo":
+        allocations_file = DATA / "sample_allocations.xlsx"
+        nav_file = DATA / "sample_navs.csv"
+    else:
+        allocations_file = st.file_uploader("Allocation workbook", type="xlsx")
+        nav_file = st.file_uploader("NAV and benchmark CSV", type="csv")
+
+if allocations_file is None or nav_file is None:
+    st.info("Upload both files. The README describes the required columns.")
+    st.stop()
+
+try:
+    portfolios = load_allocations(allocations_file)
+    prices = load_navs(nav_file)
+    name = st.sidebar.selectbox("Portfolio", list(portfolios))
+    values, rebalances = portfolio_value(prices, portfolios[name])
+except (ValueError, OSError) as error:
+    st.error(str(error))
+    st.stop()
+
+if len(values) < 2:
+    st.warning("This portfolio has only one valuation. Supply a longer NAV history.")
+    st.stop()
+
+benchmarks = [column for column in prices if column.startswith("Benchmark:")]
+benchmark = st.sidebar.selectbox("Benchmark", ["None", *benchmarks])
+start, end = st.sidebar.select_slider(
+    "Chart date range",
+    options=values.index.date.tolist(),
+    value=(values.index[0].date(), values.index[-1].date()),
+)
+
+last = pd.Timestamp(end)
+history = values.loc[:last].to_frame("Portfolio")
+if benchmark != "None":
+    quote = prices.loc[history.index, benchmark]
+    if (np.isfinite(quote) & (quote > 0)).all():
+        history[benchmark] = quote
+    else:
+        st.warning("The selected benchmark has missing or invalid NAVs in the analysis history.")
+
+growth = history.loc[pd.Timestamp(start):]
+st.subheader("Growth of 100")
+st.line_chart(growth.div(growth.iloc[0]).mul(100))
+st.subheader("Trailing returns")
+st.caption(f"As of {end}. Uses portfolio history through the end date.")
+trailing = history.apply(trailing_returns).T
+st.dataframe(trailing.style.format("{:.2%}", na_rep="N/A"))
+
+st.subheader("Calendar year returns")
+year_end = history.groupby(history.index.year).tail(1)
+yearly = year_end.pct_change(fill_method=None).iloc[1:]
+if yearly.empty:
+    st.info("At least two calendar years of observations are needed.")
+else:
+    yearly.index = [
+        f"{date.year} (through {date:%b %d})"
+        if date == last and (date.month, date.day) != (12, 31)
+        else str(date.year)
+        for date in yearly.index
+    ]
+    st.dataframe(yearly.style.format("{:.2%}", na_rep="N/A"))
+
+st.subheader("Returns between rebalances")
+periodic = history.loc[history.index.intersection(rebalances)].pct_change(fill_method=None).iloc[1:]
+if periodic.empty:
+    st.info("Returns appear after the second observed rebalance.")
+else:
+    periodic.index = periodic.index.strftime("%Y-%m-%d")
+    st.dataframe(periodic.style.format("{:.2%}", na_rep="N/A"))
+
+st.subheader("Month-over-month returns")
+month_end = history.groupby(history.index.to_period("M")).tail(1)
+monthly = month_end.pct_change(fill_method=None).iloc[1:]
+if monthly.empty:
+    st.info("At least two months of observations are needed.")
+else:
+    monthly = monthly.tail(12).iloc[::-1]
+    monthly.index = [
+        f"{date:%b %Y} (through {date:%b %d})" if date == last and not date.is_month_end
+        else f"{date:%b %Y}"
+        for date in monthly.index
+    ]
+    st.dataframe(monthly.style.format("{:.2%}", na_rep="N/A"))

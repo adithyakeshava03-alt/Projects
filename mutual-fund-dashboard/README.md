@@ -1,0 +1,31 @@
+# Mutual Fund Portfolio Performance Dashboard
+
+During my MIRA Money internship, I co-developed a Python and Streamlit workflow that combined Excel allocation files with historical mutual fund net asset values (NAVs) to automate return reporting and benchmark comparisons.
+
+This standalone portfolio demo uses synthetic data and an independent implementation. The original deployed dashboards illustrate [basket and benchmark returns](https://miramoneybasketretuns.streamlit.app/) and [month-over-month returns](https://mutual-fund-dashboard-6tawy4tfik6dt9vylu2p7i.streamlit.app/).
+
+## Run locally
+
+Use Python 3.12. From this folder, install the dependencies and start Streamlit.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+The synthetic example opens with no uploads or API keys. Choose a portfolio, benchmark, and chart date range in the sidebar. To run your own data, select **Upload files** and provide both files.
+
+- Allocation workbook (.xlsx). One worksheet per portfolio. The first column is `Scheme Code`, followed by ISO-date headers (YYYY-MM-DD) and the weights assigned on each date. Each date’s weights should sum to 1 or 100.
+- NAV file (.csv). The first row contains `Date` and one column per scheme code. Prefix optional benchmark series with `Benchmark:`. Provide one row per valuation date and a positive price for each active holding during its holding period. Include data from on or before the first allocation date.
+
+## How performance is calculated
+
+The app rebalances at the first observed close on or after each allocation date. Weights drift between rebalances as fund prices change. The growth chart, period returns, and calendar-year returns all derive from the same portfolio value series. The chart rebases the portfolio and the selected benchmark to 100 on the same displayed date.
+
+Trailing returns use the available history through the selected end date. Month-to-date and year-to-date calculations use the last available valuation at or before the previous month-end or year-end. One-, three-, and five-year returns are annualized. Unavailable lookbacks display as N/A. Missing active NAVs produce a validation error. The model assumes no fees, taxes, external cash flows, or trading costs.
+
+## Verify
+
+```bash
+python -m unittest discover -s tests -v
+```
