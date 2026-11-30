@@ -2,7 +2,7 @@
 
 During my MIRA Money internship, I co-developed a Python and Streamlit workflow that combined Excel allocation files with historical mutual fund net asset values (NAVs) to automate return reporting and benchmark comparisons.
 
-This standalone demo uses invented portfolio allocations and fetches actual historical Indian mutual fund NAVs from [MFapi.in](https://www.mfapi.in/docs/). The original deployed dashboards illustrate [basket and benchmark returns](https://miramoneybasketretuns.streamlit.app/) and [month-over-month returns](https://mutual-fund-dashboard-6tawy4tfik6dt9vylu2p7i.streamlit.app/).
+This standalone demo uses invented portfolio allocations and fetches actual historical Indian mutual fund NAVs from [MFapi.in](https://www.mfapi.in/docs/). The Streamlit entry point is [`app.py`](app.py).
 
 ## Run locally
 
