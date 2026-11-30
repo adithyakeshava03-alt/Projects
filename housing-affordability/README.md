@@ -4,7 +4,15 @@
 
 How expensive were typical homes relative to local incomes, and did states with greater income inequality tend to have higher price-to-income ratios? Using the Zillow Home Value Index (ZHVI) and U.S. Census Bureau American Community Survey data from the original Tableau project, this analysis finds clear regional differences and little cross-state association with income inequality.
 
-## Findings
+## Tableau dashboard
+
+[Download the packaged Tableau workbook (.twbx)](tableau/Housing_Affordability_2024_ACS.twbx) and open it in Tableau Desktop or Tableau Reader (2026.1 or newer). Start with **Housing Affordability Story**. The package includes its data extract.
+
+The downloadable edition uses **2024 Census ACS 1-year estimates** for the 50 states. It combines median owner-occupied home value (B25077), median household income (B19013), the Gini index (B19083), and median gross rent (B25064). The West’s average state ratio was **5.71×**, compared with **3.48×** in the Midwest. The correlation between the price-to-income ratio and the Gini index was **0.040**. [Census ACS summary files](https://www.census.gov/programs-surveys/acs/data/summary-file.2024.html)
+
+![Regional home-value-to-income ratios for the 2024 Census edition](tableau/regional-preview.png)
+
+## Original Zillow and Census analysis
 
 - **The West had the highest average ratio.** Typical home values averaged 5.85 times annual median household income across Western states, compared with 3.54 times across Midwestern states. Both figures give each state equal weight.
 - **State ratios ranged from 2.86× to 8.44×.** West Virginia had the lowest ratio, Hawaii had the highest, and California was second at 7.93×.
@@ -39,15 +47,7 @@ Use `--output` to change the output directory. Running the script produces the f
 | `outputs/tableau-data.csv` | Clean Tableau input with the calculated ratio, including D.C. |
 | `outputs/*.png` and `outputs/*.svg` | Charts for the README and portfolio site |
 
-## Tableau
-
-[Download the Tableau workbook](tableau/Housing_Affordability.twb). It contains eight worksheets, three dashboards, and a Tableau Story.
-
-1. Download the `.twb` file and put your local copy of the Excel workbook beside it. The original source is `Main.xlsm`, and the data is on the `Main` sheet.
-2. Open the `.twb` in Tableau Desktop (the original workbook was saved in 2026.1.1). If prompted for the Excel connection, browse to your copy of `Main.xlsm`.
-3. Open **Housing Affordability Story** to view the dashboards.
-
-The Tableau workbook uses the original project field names. The Python case study covers 50 states, and the original Tableau views may include Washington, D.C. The Excel source is required to render the dashboards.
+The [original Tableau workbook definition](tableau/Housing_Affordability.twb) can also be opened in Tableau Desktop with a local copy of the original `Main.xlsm`.
 
 ## Sources
 
