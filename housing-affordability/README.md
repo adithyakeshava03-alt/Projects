@@ -2,6 +2,10 @@
 
 **Adithya Keshava · Tableau and Python · 2024 state-level data**
 
+**[Read the case study (PDF)](case-study/Housing_Affordability_Case_Study.pdf)**
+
+The two-page case study presents the research question, regional comparison, inequality scatterplot, and a brief dashboard walkthrough. It uses the same 50-state Census data as the packaged workbook.
+
 This project asks how expensive homes are relative to local incomes and whether states with greater income inequality tend to have higher home-value-to-income ratios. I organized the Tableau analysis into three dashboards that move from geography to housing costs and income, then to the relationship with inequality.
 
 [Download the packaged Tableau workbook (.twbx)](tableau/Housing_Affordability_2024_ACS.twbx) and open it in Tableau Desktop or Tableau Reader 2026.1 or newer. Start on **Housing Affordability Story**. The file includes the data extract for all 50 states.
@@ -60,11 +64,12 @@ The packaged workbook uses the U.S. Census Bureau's **2024 American Community Su
 
 The price-to-income ratio divides a state's median home value by its annual median household income. For example, a **4×** ratio means the median home value is four times the median annual income. The ratio omits financing costs, taxes, insurance, and variation within states.
 
-## Workbook files
+## Project files
 
 | File | Data and setup |
 | --- | --- |
-| [Packaged Census workbook (.twbx)](tableau/Housing_Affordability_2024_ACS.twbx) | The main portfolio download. It includes its own 50-state Census extract. |
+| [Case study (PDF)](case-study/Housing_Affordability_Case_Study.pdf) | The main project file. Includes the research question, findings, and two charts. |
+| [Packaged Census workbook (.twbx)](tableau/Housing_Affordability_2024_ACS.twbx) | Interactive Tableau workbook with a 50-state Census extract. |
 | [Original workbook definition (.twb)](tableau/Housing_Affordability.twb) | The original dashboard design for the Zillow and Census analysis. It requires the original local `Main.xlsm` as its Excel data source. |
 
 ## Original Zillow and Census analysis
