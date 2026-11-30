@@ -34,6 +34,11 @@ def render_return_table(returns):
 st.set_page_config(page_title="Portfolio Performance", layout="wide")
 st.title("Mutual Fund Portfolio Performance")
 st.caption("Compare portfolio growth, trailing returns, and benchmark performance.")
+st.info(
+    "**Public demo.** The built-in portfolios use fictional allocations. "
+    "Real fund NAVs mode uses publicly available fund prices. "
+    "Confidential company and client data were excluded from the demo."
+)
 
 with st.sidebar:
     mode = st.radio("Data source", [MARKET_MODE, "Synthetic demo", "Upload files"])
@@ -70,7 +75,7 @@ benchmark = st.sidebar.selectbox(
 )
 if mode == MARKET_MODE:
     st.caption(
-        f"Illustrative allocations. Observed fund NAVs via [MFapi.in](https://www.mfapi.in/docs/). "
+        "Fund NAVs via [MFapi.in](https://www.mfapi.in/docs/). "
         f"Latest common valuation: {prices.index[-1]:%d %b %Y}."
     )
     with st.expander("Funds in this demo"):
