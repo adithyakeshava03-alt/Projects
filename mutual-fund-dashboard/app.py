@@ -56,16 +56,32 @@ if mode == "Upload files" and (allocations_file is None or nav_file is None):
 try:
     portfolios = load_allocations(allocations_file)
     prices, fund_names = cached_market_navs() if mode == MARKET_MODE else (load_navs(nav_file), {})
-    name = st.sidebar.selectbox("Portfolio", list(portfolios))
-    values, rebalances = portfolio_value(prices, portfolios[name])
 except (ValueError, OSError) as error:
     st.error(str(error))
     if mode == MARKET_MODE:
         st.info("Select Synthetic demo to explore the dashboard while the NAV feed is unavailable.")
     st.stop()
 
-if len(values) < 2:
-    st.warning("This portfolio has only one valuation. Supply a longer NAV history.")
+portfolio_series = {}
+rebalance_dates = {}
+for name, allocations in portfolios.items():
+    try:
+        values, dates = portfolio_value(prices, allocations)
+    except ValueError as error:
+        st.warning(f"{name}: {error}")
+        continue
+    if len(values) < 2:
+        st.warning(f"{name} has only one valuation. Supply a longer NAV history.")
+        continue
+    portfolio_series[name] = values
+    rebalance_dates[name] = dates
+
+if not portfolio_series:
+    st.stop()
+
+comparison = pd.concat(portfolio_series, axis=1, join="inner")
+if len(comparison) < 2:
+    st.warning("The portfolios need at least two shared valuation dates for comparison.")
     st.stop()
 
 benchmarks = [column for column in prices if column.startswith("Benchmark:")]
@@ -85,24 +101,29 @@ if mode == MARKET_MODE:
 
 start, end = st.sidebar.select_slider(
     "Chart date range",
-    options=values.index.date.tolist(),
-    value=(values.index[0].date(), values.index[-1].date()),
+    options=comparison.index.date.tolist(),
+    value=(comparison.index[0].date(), comparison.index[-1].date()),
 )
 
 last = pd.Timestamp(end)
-history = values.loc[:last].to_frame("Portfolio")
+history = comparison.loc[:last].copy()
+benchmark_label = None
 if benchmark != "None":
     quote = prices.loc[history.index, benchmark]
     if (np.isfinite(quote) & (quote > 0)).all():
-        history[benchmark] = quote
+        benchmark_label = benchmark
+        while benchmark_label in history.columns:
+            benchmark_label += " (benchmark)"
+        history[benchmark_label] = quote
     else:
         st.warning("The selected benchmark has missing or invalid NAVs in the analysis history.")
 
 growth = history.loc[pd.Timestamp(start):]
 st.subheader("Growth of 100")
+st.caption("All portfolios and the selected benchmark start at 100 on the first chart date.")
 st.line_chart(growth.div(growth.iloc[0]).mul(100))
 st.subheader("Trailing returns")
-st.caption(f"As of {end}. Uses portfolio history through the end date.")
+st.caption(f"As of {end}. Uses the shared portfolio history through the end date.")
 st.caption("Return colors: green = gain · red = loss · amber = rounds to 0.00%.")
 trailing = history.apply(trailing_returns).T
 render_return_table(trailing)
@@ -122,11 +143,22 @@ else:
     render_return_table(yearly)
 
 st.subheader("Returns between rebalances")
-periodic = history.loc[history.index.intersection(rebalances)].pct_change(fill_method=None).iloc[1:]
+period_returns = {}
+for name, dates in rebalance_dates.items():
+    observed = history.index.intersection(dates)
+    series = history.loc[observed, name].pct_change(fill_method=None).iloc[1:]
+    series.index = pd.MultiIndex.from_arrays([observed[:-1], observed[1:]], names=["From", "To"])
+    period_returns[name] = series
+periodic = pd.DataFrame(period_returns).sort_index()
 if periodic.empty:
     st.info("Returns appear after the second observed rebalance.")
 else:
-    periodic.index = periodic.index.strftime("%Y-%m-%d")
+    if benchmark_label is not None:
+        start_quotes = history[benchmark_label].reindex(periodic.index.get_level_values("From"))
+        end_quotes = history[benchmark_label].reindex(periodic.index.get_level_values("To"))
+        periodic[benchmark_label] = end_quotes.to_numpy() / start_quotes.to_numpy() - 1
+    periodic.index = [f"{begin:%Y-%m-%d} to {finish:%Y-%m-%d}" for begin, finish in periodic.index]
+    periodic.index.name = "Period"
     render_return_table(periodic)
 
 st.subheader("Month-over-month returns")

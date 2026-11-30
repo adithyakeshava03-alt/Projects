@@ -21,7 +21,7 @@ The app opens in **Real fund NAVs** mode with no uploads or API keys. It values 
 
 ### Sample portfolios
 
-The [sample allocation workbook](data/sample_allocations.xlsx) contains five fictional portfolios. Each worksheet uses the same three funds and allocation dates, so you can switch between the examples and see how different weights change the results.
+The [sample allocation workbook](data/sample_allocations.xlsx) contains five fictional portfolios. Each worksheet uses the same three funds and allocation dates, so you can see how different weights change the results side by side.
 
 | Portfolio | Allocation example |
 | --- | --- |
@@ -33,14 +33,14 @@ The [sample allocation workbook](data/sample_allocations.xlsx) contains five fic
 
 These are all equity examples. The same workbook works in both built-in modes. To try **Upload files**, pair it with the [sample NAV CSV](data/sample_navs.csv).
 
-Choose a portfolio, benchmark, and chart date range in the sidebar. To run your own data, select **Upload files** and provide both files.
+All portfolios appear together in the growth chart and return tables. Choose a benchmark and chart date range in the sidebar. To run your own data, select **Upload files** and provide both files.
 
 - Allocation workbook (.xlsx). One worksheet per portfolio. The first column is `Scheme Code`, followed by ISO-date headers (YYYY-MM-DD) and the weights assigned on each date. Each date’s weights should sum to 1 or 100.
 - NAV file (.csv). The first row contains `Date` and one column per scheme code. Prefix optional benchmark series with `Benchmark:`. Provide one row per valuation date and a positive price for each active holding during its holding period. Include data from on or before the first allocation date.
 
 ## How performance is calculated
 
-The app rebalances at the first observed close on or after each allocation date. Weights drift between rebalances as fund prices change. The growth chart, period returns, and calendar-year returns all derive from the same portfolio value series. The chart rebases the portfolio and the selected benchmark to 100 on the same displayed date.
+The app rebalances at the first observed close on or after each allocation date. Weights drift between rebalances as fund prices change. The growth chart, period returns, and calendar-year returns all derive from the same portfolio value series. The comparison uses dates shared by the portfolios. The growth chart rebases each portfolio and the selected benchmark to 100 on the first displayed date. Rebalance returns are grouped by exact start and end dates, with N/A where a portfolio has no matching period.
 
 Trailing returns use the available history through the selected end date. Month-to-date and year-to-date calculations use the last available valuation at or before the previous month-end or year-end. One-, three-, and five-year returns are annualized. Unavailable lookbacks display as N/A. Missing active NAVs produce a validation error. The model assumes no fees, taxes, external cash flows, or trading costs.
 
