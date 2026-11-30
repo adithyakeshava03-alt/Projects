@@ -47,7 +47,7 @@ Use `--output` to change the output directory. Running the script produces the f
 2. Open the `.twb` in Tableau Desktop (the original workbook was saved in 2026.1.1). If prompted for the Excel connection, browse to your copy of `Main.xlsm`.
 3. Open **Housing Affordability Story** to view the dashboards.
 
-The Tableau workbook uses the original project field names. The Python case study covers 50 states, and the original Tableau views may include Washington, D.C. The Excel source and Tableau extract are required separately.
+The Tableau workbook uses the original project field names. The Python case study covers 50 states, and the original Tableau views may include Washington, D.C. The Excel source is required to render the dashboards.
 
 ## Sources
 
