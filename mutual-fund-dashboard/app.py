@@ -1,4 +1,4 @@
-"""Compare portfolio growth and returns using local allocation and NAV files."""
+"""Compare portfolio growth and returns using published NAVs, sample data, or uploaded files."""
 
 from pathlib import Path
 
@@ -6,34 +6,39 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from market_data import BENCHMARK, load_market_navs
 from performance import load_allocations, load_navs, portfolio_value, trailing_returns
 
 DATA = Path(__file__).resolve().parent / "data"
+MARKET_MODE = "Real fund NAVs"
+cached_market_navs = st.cache_data(ttl=3600, show_spinner="Loading published fund NAVs…")(load_market_navs)
 
 st.set_page_config(page_title="Portfolio Performance", layout="wide")
 st.title("Mutual Fund Portfolio Performance")
 st.caption("Compare portfolio growth, trailing returns, and benchmark performance.")
 
 with st.sidebar:
-    mode = st.radio("Data source", ["Synthetic demo", "Upload files"])
-    if mode == "Synthetic demo":
+    mode = st.radio("Data source", [MARKET_MODE, "Synthetic demo", "Upload files"])
+    if mode != "Upload files":
         allocations_file = DATA / "sample_allocations.xlsx"
         nav_file = DATA / "sample_navs.csv"
     else:
         allocations_file = st.file_uploader("Allocation workbook", type="xlsx")
         nav_file = st.file_uploader("NAV and benchmark CSV", type="csv")
 
-if allocations_file is None or nav_file is None:
+if mode == "Upload files" and (allocations_file is None or nav_file is None):
     st.info("Upload both files. The README describes the required columns.")
     st.stop()
 
 try:
     portfolios = load_allocations(allocations_file)
-    prices = load_navs(nav_file)
+    prices, fund_names = cached_market_navs() if mode == MARKET_MODE else (load_navs(nav_file), {})
     name = st.sidebar.selectbox("Portfolio", list(portfolios))
     values, rebalances = portfolio_value(prices, portfolios[name])
 except (ValueError, OSError) as error:
     st.error(str(error))
+    if mode == MARKET_MODE:
+        st.info("Select Synthetic demo to explore the dashboard while the NAV feed is unavailable.")
     st.stop()
 
 if len(values) < 2:
@@ -41,7 +46,20 @@ if len(values) < 2:
     st.stop()
 
 benchmarks = [column for column in prices if column.startswith("Benchmark:")]
-benchmark = st.sidebar.selectbox("Benchmark", ["None", *benchmarks])
+benchmark_options = ["None", *benchmarks]
+benchmark = st.sidebar.selectbox(
+    "Benchmark", benchmark_options, index=benchmark_options.index(BENCHMARK) if mode == MARKET_MODE else 0
+)
+if mode == MARKET_MODE:
+    st.caption(
+        f"Illustrative allocations. Observed fund NAVs via [MFapi.in](https://www.mfapi.in/docs/). "
+        f"Latest common valuation: {prices.index[-1]:%d %b %Y}."
+    )
+    with st.expander("Funds in this demo"):
+        for column, label in fund_names.items():
+            role = "Benchmark proxy" if column == BENCHMARK else "Holding"
+            st.write(f"**{role}** · {label}")
+
 start, end = st.sidebar.select_slider(
     "Chart date range",
     options=values.index.date.tolist(),

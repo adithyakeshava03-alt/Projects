@@ -2,7 +2,7 @@
 
 During my MIRA Money internship, I co-developed a Python and Streamlit workflow that combined Excel allocation files with historical mutual fund net asset values (NAVs) to automate return reporting and benchmark comparisons.
 
-This standalone portfolio demo uses synthetic data and an independent implementation. The original deployed dashboards illustrate [basket and benchmark returns](https://miramoneybasketretuns.streamlit.app/) and [month-over-month returns](https://mutual-fund-dashboard-6tawy4tfik6dt9vylu2p7i.streamlit.app/).
+This standalone demo uses invented portfolio allocations and fetches actual historical Indian mutual fund NAVs from [MFapi.in](https://www.mfapi.in/docs/). The original deployed dashboards illustrate [basket and benchmark returns](https://miramoneybasketretuns.streamlit.app/) and [month-over-month returns](https://mutual-fund-dashboard-6tawy4tfik6dt9vylu2p7i.streamlit.app/).
 
 ## Run locally
 
@@ -13,7 +13,9 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-The synthetic example opens with no uploads or API keys. Choose a portfolio, benchmark, and chart date range in the sidebar. To run your own data, select **Upload files** and provide both files.
+The app opens in **Real fund NAVs** mode with no uploads or API keys. It values the fictional portfolios using published NAV histories for three direct growth plans. The benchmark by default is the UTI Nifty 50 Index Fund's NAV, used as an investable proxy for the index. The app uses only valuation dates common to all four funds and shows the latest common date. The provider response is cached for one hour. The **Synthetic demo** mode uses local sample data and works offline.
+
+Choose a portfolio, benchmark, and chart date range in the sidebar. To run your own data, select **Upload files** and provide both files.
 
 - Allocation workbook (.xlsx). One worksheet per portfolio. The first column is `Scheme Code`, followed by ISO-date headers (YYYY-MM-DD) and the weights assigned on each date. Each date’s weights should sum to 1 or 100.
 - NAV file (.csv). The first row contains `Date` and one column per scheme code. Prefix optional benchmark series with `Benchmark:`. Provide one row per valuation date and a positive price for each active holding during its holding period. Include data from on or before the first allocation date.
