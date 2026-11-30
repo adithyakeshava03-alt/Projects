@@ -41,7 +41,13 @@ Use `--output` to change the output directory. Running the script produces the f
 
 ## Tableau
 
-The original packaged workbook contains eight worksheets, three dashboards, and a Tableau Story. The revised charts and statistics come from the Excel data. To carry the revision into Tableau, connect the clean CSV, set `state` to **State/Province**, and use an average of `price_to_income` for regional comparisons. Filter D.C. out of the primary views. Use **Typical home value** for ZHVI and **Home value ÷ annual median household income** for the ratio.
+[Download the Tableau workbook](tableau/Housing_Affordability.twb). It contains eight worksheets, three dashboards, and a Tableau Story.
+
+1. Download the `.twb` file and put your local copy of the Excel workbook beside it. The original source is `Main.xlsm`, and the data is on the `Main` sheet.
+2. Open the `.twb` in Tableau Desktop (the original workbook was saved in 2026.1.1). If prompted for the Excel connection, browse to your copy of `Main.xlsm`.
+3. Open **Housing Affordability Story** to view the dashboards.
+
+The Tableau workbook uses the original project field names. The Python case study covers 50 states, and the original Tableau views may include Washington, D.C. The Excel source and Tableau extract are required separately.
 
 ## Sources
 
