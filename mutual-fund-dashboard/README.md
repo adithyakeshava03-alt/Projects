@@ -19,6 +19,20 @@ python -m streamlit run app.py
 
 The app opens in **Real fund NAVs** mode with no uploads or API keys. It values the fictional portfolios using published NAV histories for three direct growth plans. The benchmark by default is the UTI Nifty 50 Index Fund's NAV, used as an investable proxy for the index. The app uses only valuation dates common to all four funds and shows the latest common date. The provider response is cached for one hour. The **Synthetic demo** mode uses local sample data and works offline.
 
+### Sample portfolios
+
+The [sample allocation workbook](data/sample_allocations.xlsx) contains five fictional portfolios. Each worksheet uses the same three funds and allocation dates, so you can switch between the examples and see how different weights change the results.
+
+| Portfolio | Allocation example |
+| --- | --- |
+| Balanced | Spreads the allocation across all three funds. |
+| Growth | Assigns 60% to 70% to the first fund in the sample. |
+| Index Tilt | Assigns 65% to 70% to the Nifty Next 50 index fund in real-NAV mode. |
+| Flexi Cap Tilt | Assigns 65% to 75% to the flexi-cap fund in real-NAV mode. |
+| Small Cap Tilt | Assigns 45% to 55% to the small-cap fund in real-NAV mode. |
+
+These are all equity examples. The same workbook works in both built-in modes. To try **Upload files**, pair it with the [sample NAV CSV](data/sample_navs.csv).
+
 Choose a portfolio, benchmark, and chart date range in the sidebar. To run your own data, select **Upload files** and provide both files.
 
 - Allocation workbook (.xlsx). One worksheet per portfolio. The first column is `Scheme Code`, followed by ISO-date headers (YYYY-MM-DD) and the weights assigned on each date. Each date’s weights should sum to 1 or 100.
