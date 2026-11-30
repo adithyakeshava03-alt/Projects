@@ -4,7 +4,7 @@
 
 **[Read the case study (PDF)](case-study/Housing_Affordability_Case_Study.pdf)**
 
-The two-page case study presents the research question, regional comparison, inequality scatterplot, and a brief dashboard walkthrough. It uses the same 50-state Census data as the packaged workbook.
+The three-page case study explains the affordability measure, compares the four Census regions, and examines inequality using both Pearson and Spearman correlations. It includes a state comparison, a walkthrough of all three dashboards, and notes on data validation and limitations. The analysis uses the same 50-state Census extract as the packaged Tableau workbook.
 
 This project asks how expensive homes are relative to local incomes and whether states with greater income inequality tend to have higher home-value-to-income ratios. I organized the Tableau analysis into three dashboards that move from geography to housing costs and income, then to the relationship with inequality.
 
