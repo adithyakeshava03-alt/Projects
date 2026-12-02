@@ -1,5 +1,5 @@
-device,variant,shoppers,purchases,payment_errors
-desktop,control,3000,360,30
-desktop,redesign,3000,390,30
-mobile,control,7000,240,70
-mobile,redesign,7000,336,210
+device,variant,shoppers,payment_reached,purchases,payment_errors
+desktop,control,3000,1000,360,30
+desktop,redesign,3000,1200,390,30
+mobile,control,7000,1400,240,70
+mobile,redesign,7000,1890,336,210

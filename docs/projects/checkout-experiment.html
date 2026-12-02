@@ -44,6 +44,19 @@
         </tbody>
       </table>
     </div>
+    <h2>Where the funnel changed</h2>
+    <div class="results">
+      <table>
+        <thead><tr><th scope="col">Funnel measure</th><th scope="col">Control</th><th scope="col">Redesign</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Reached payment out of all assigned shoppers</th><td>24.00%</td><td>30.90%</td></tr>
+          <tr><th scope="row">Purchased among shoppers who reached payment</th><td>25.00%</td><td>23.50%</td></tr>
+          <tr><th scope="row">Mobile payment errors among those who reached payment</th><td>5.00%</td><td>11.11%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Overall conversion equals the share who reached payment multiplied by the share who purchased once there. Holding completion at the control rate, higher payment reach added 1.725 percentage points. The lower completion rate then offset 0.465 points. Together they account for the net 1.26-point gain.</p>
+    <p>The conditional rates help diagnose the funnel. The redesign may change which shoppers reach payment, so the conditional comparison alone cannot isolate the redesign’s effect on payment reliability.</p>
     <h2>Recommendation</h2>
     <p>Conversion improved by an estimated 1.26 percentage points, with an approximate 95% confidence interval of +0.57 to +1.95. Overall payment errors rose by an estimated 1.40 points, with an interval of +1.04 to +1.76. That entire interval exceeded the 0.50-point tolerance.</p>
     <p>The device breakdown points to mobile as the first place to investigate. In a real rollout, I’d use payment logs to identify where transactions failed, fix the issue, and rerun the test with the same launch criteria. The simulated counts show where the errors concentrated. Diagnosing the cause would require transaction-level evidence.</p>

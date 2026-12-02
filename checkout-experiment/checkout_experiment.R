@@ -1,4 +1,4 @@
-# Run from the checkout_experiment folder with Rscript checkout_experiment.R.
+# Run from the checkout-experiment folder with Rscript checkout_experiment.R.
 # These are synthetic randomized experiment counts, one eligible session per shopper.
 counts <- read.csv("checkout_counts.csv")
 key <- paste(counts$device, counts$variant)
@@ -6,8 +6,9 @@ stopifnot(
   !anyDuplicated(key),
   setequal(key, c("desktop control", "desktop redesign", "mobile control", "mobile redesign")),
   all(counts$shoppers > 0),
-  all(counts$purchases >= 0 & counts$purchases <= counts$shoppers),
-  all(counts$payment_errors >= 0 & counts$payment_errors <= counts$shoppers)
+  all(counts$payment_reached > 0 & counts$payment_reached <= counts$shoppers),
+  all(counts$purchases >= 0 & counts$purchases <= counts$payment_reached),
+  all(counts$payment_errors >= 0 & counts$payment_errors <= counts$payment_reached)
 )
 
 compare_rates <- function(rows, outcome) {
@@ -34,6 +35,40 @@ cat("Purchase conversion\n")
 print(round(conversion, 2))
 cat("\nPayment error rate\n")
 print(round(errors, 2))
+
+
+# The launch metrics above use all assigned shoppers. The funnel rates below
+# diagnose the payment step using only shoppers who reached it.
+funnel <- aggregate(
+  cbind(shoppers, payment_reached, purchases, payment_errors) ~ variant,
+  data = counts, FUN = sum
+)
+reach <- setNames(funnel$payment_reached / funnel$shoppers, funnel$variant)
+completion <- setNames(funnel$purchases / funnel$payment_reached, funnel$variant)
+error_at_payment <- funnel$payment_errors / funnel$payment_reached
+
+cat("\nCheckout funnel by version (%)\n")
+print(data.frame(
+  variant = funnel$variant,
+  reached_payment = round(100 * reach, 2),
+  purchased_given_payment = round(100 * completion, 2),
+  error_given_payment = round(100 * error_at_payment, 2),
+  row.names = NULL
+))
+
+# Start at control conversion. Change payment reach first, then completion.
+reach_effect_pp <- 100 * (reach[["redesign"]] - reach[["control"]]) * completion[["control"]]
+completion_effect_pp <- 100 * reach[["redesign"]] *
+  (completion[["redesign"]] - completion[["control"]])
+stopifnot(isTRUE(all.equal(
+  reach_effect_pp + completion_effect_pp, conversion["Overall", "change_pp"]
+)))
+cat(sprintf("\nConversion bridge: payment reach %+.3f pp, completion %+.3f pp.\n",
+            reach_effect_pp, completion_effect_pp))
+
+cat("\nMobile payment errors among shoppers who reached payment (%)\n")
+mobile <- groups$Mobile
+print(setNames(round(100 * mobile$payment_errors / mobile$payment_reached, 2), mobile$variant))
 
 # Example launch rule for this practice case, set before comparing results.
 # The conversion interval must be above zero, and the payment-error interval

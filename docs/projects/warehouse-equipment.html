@@ -20,7 +20,7 @@ table { width: 100%; border-collapse: collapse; font-size: .94rem; }
 th, td { text-align: right; padding: 10px; border-bottom: 1px solid #dbe2db; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 thead { background: #eff4ed; }
-tbody tr:nth-child(2) { font-weight: 700; }
+#results tr:nth-child(2) { font-weight: 700; }
 .results { overflow-x: auto; }
 #decision { margin-top: 14px; font-weight: 700; }
 #inputError { color: #912b21; }
@@ -31,8 +31,8 @@ tbody tr:nth-child(2) { font-weight: 700; }
 <header>
 <a href="../#work">Back to selected work</a>
 <h1>Warehouse equipment investment</h1>
-<p><strong>Pilot the equipment before committing $85,000.</strong> Under the original assumptions, the base case creates about $4,073 in present value, but the purchase depends on eliminating at least 924 paid overtime hours each year.</p>
-<p>Change the inputs to see how overtime savings, upkeep, and the discount rate affect the decision.</p>
+<p><strong>Pilot the equipment before committing $85,000.</strong> The base case falls about $2,036 short at a 10% discount rate after accounting for a slower first year. The project needs at least 980 annual overtime hours saved at full operation to break even.</p>
+<p>Change the inputs to see how overtime savings, upkeep, the discount rate, and first-year adoption affect the decision.</p>
 </header>
 <section>
 <h2>Shared assumptions</h2>
@@ -41,66 +41,91 @@ tbody tr:nth-child(2) { font-weight: 700; }
 <label>Cash saved per overtime hour ($)<input id="rate" type="number" min="0.01" step="0.01" value="35"></label>
 <label>Annual upkeep ($)<input id="upkeep" type="number" min="0" value="5500"></label>
 <label>Annual discount rate (%)<input id="discount" type="number" min="0" step="0.1" value="10"></label>
+<label>Year-one savings realized (%)<input id="ramp" type="number" min="0" max="100" value="80"></label>
 </div>
-<p class="note">The equipment lasts four years. Cash savings arrive at year-end. This example uses pre-tax cash flows and assumes zero resale value.</p>
+<p class="note">The equipment lasts four years. Year one earns a share of full-operation savings, and every year incurs full upkeep. Cash benefits are discounted from year-end. This example uses pre-tax cash flows and assumes zero resale value.</p>
 </section>
 <section>
-<h2>Annual overtime hours eliminated</h2>
+<h2>Annual overtime hours saved at full operation</h2>
 <div class="inputs">
 <label>Downside<input id="downside" type="number" min="0" value="780"></label>
 <label>Base<input id="base" type="number" min="0" value="960"></label>
 <label>Upside<input id="upside" type="number" min="0" value="1140"></label>
 </div>
-<p id="inputError" role="alert" hidden>Enter valid values in all seven fields.</p>
+<p id="inputError" role="alert" hidden>Enter valid values in all fields.</p>
 </section>
 <section aria-labelledby="resultsTitle">
 <h2 id="resultsTitle">Four-year investment results</h2>
 <div class="results">
 <table>
-<thead><tr><th scope="col">Case</th><th scope="col">Annual cash benefit</th><th scope="col">NPV</th><th scope="col">Simple payback</th></tr></thead>
+<thead><tr><th scope="col">Case</th><th scope="col">Year 1 net cash</th><th scope="col">Annual net cash, years 2–4</th><th scope="col">NPV</th><th scope="col">Simple payback</th></tr></thead>
 <tbody id="results"></tbody>
 </table>
 </div>
 <p id="decision" aria-live="polite"></p>
 </section>
 <section>
-<h2>What the original scenarios show</h2>
-<p>I varied the annual overtime hours saved across three cases and held the purchase cost, hourly savings, upkeep, and discount rate constant. At 960 hours, the base case saves $33,600 a year in overtime. After $5,500 in upkeep, that leaves $28,100 a year in net cash benefit and a simple payback of 3.02 years.</p>
-<p>At 780 hours, the downside case still pays back in about 3.90 years on an undiscounted basis. Its NPV is about −$15,897 because the four years of savings are worth less in today’s dollars than the upfront cost.</p>
-<p>I’d compare paid overtime before and during a pilot at similar workload levels and confirm the hourly payroll savings. Time freed up for other tasks only counts as cash savings if it reduces cash outflows.</p>
+<h2>Base-case cash flow schedule</h2>
+<div class="results">
+<table>
+<thead><tr><th scope="col">Period</th><th scope="col">Net cash flow</th><th scope="col">Present value</th><th scope="col">Cash recovered after cost</th></tr></thead>
+<tbody id="cashSchedule"></tbody>
+</table>
+</div>
+</section>
+<section>
+<h2>Why the first year changes the decision</h2>
+<p>At 960 hours saved, full-operation net cash is $28,100 per year. An 80% first year lowers net cash to $21,380 while upkeep stays the same. Compare those assumptions using the model. At 100% first-year savings, base-case NPV is $4,073. At 80%, it falls to −$2,036. The base case still recovers the initial cost in about 3.26 years before discounting.</p>
+<p>I’d use a pilot to measure paid overtime at similar workload levels and check how quickly the team can reach full savings. Time freed for other tasks counts toward cash flow only if it reduces actual cash outflows.</p>
 </section>
 <section>
 <h2>How the calculations work</h2>
-<p><strong>Annual cash benefit</strong> = hours eliminated × cash saved per hour − upkeep.</p>
-<p><strong>Net present value (NPV)</strong> = sum of annual cash benefits discounted to today − upfront cost.</p>
-<p><strong>Simple payback</strong> = upfront cost ÷ annual cash benefit. The result expresses years of annual benefit without discounting.</p>
+<p><strong>Net cash flow</strong> = hours eliminated × cash saved per hour − upkeep. Year one scales the hours by the savings realized during adoption.</p>
+<p><strong>Net present value (NPV)</strong> = sum of the four year-end cash benefits discounted to today − upfront cost.</p>
+<p><strong>Simple payback</strong> uses cumulative cash flow before discounting. It estimates a fraction of the recovery year by assuming cash benefits accrue evenly within that year.</p>
 </section>
 <script>
 const usefulLife = 4;
-const ids = ['cost', 'rate', 'upkeep', 'discount', 'downside', 'base', 'upside'];
+const ids = ['cost', 'rate', 'upkeep', 'discount', 'ramp', 'downside', 'base', 'upside'];
 const inputs = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 const output = document.getElementById('results');
 const decision = document.getElementById('decision');
+const schedule = document.getElementById('cashSchedule');
 const inputError = document.getElementById('inputError');
 const dollars = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', maximumFractionDigits: 0
 });
 
-function modelCase(hours, cost, rate, upkeep, discount) {
-  const annualCash = hours * rate - upkeep;
-  let discountedCash = 0;
+function modelCase(hours, cost, rate, upkeep, discount, ramp) {
+  let cumulative = -cost;
+  let payback = Infinity;
+  const periods = [{year: 0, cash: -cost, presentValue: -cost, cumulative}];
   for (let year = 1; year <= usefulLife; year++) {
-    discountedCash += annualCash / (1 + discount) ** year;
+    const operatingShare = year === 1 ? ramp : 1;
+    const cash = hours * operatingShare * rate - upkeep;
+    const priorCumulative = cumulative;
+    cumulative += cash;
+    if (priorCumulative < 0 && cumulative >= 0) {
+      payback = year - 1 - priorCumulative / cash;
+    }
+    periods.push({year, cash, presentValue: cash / (1 + discount) ** year, cumulative});
   }
-  return {
-    annualCash,
-    npv: discountedCash - cost,
-    payback: annualCash > 0 ? cost / annualCash : Infinity
-  };
+  const npv = periods.reduce((total, period) => total + period.presentValue, 0);
+  return {periods, npv, payback};
+}
+
+function addRow(table, label, values) {
+  const row = table.insertRow();
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  heading.textContent = label;
+  row.appendChild(heading);
+  for (const value of values) row.insertCell().textContent = value;
 }
 
 function update() {
   output.replaceChildren();
+  schedule.replaceChildren();
   const invalid = Object.values(inputs).some(input =>
     !Number.isFinite(input.valueAsNumber) || !input.checkValidity());
   inputError.hidden = !invalid;
@@ -113,26 +138,32 @@ function update() {
   const rate = value('rate');
   const upkeep = value('upkeep');
   const discount = value('discount') / 100;
+  const ramp = value('ramp') / 100;
   const cases = ['Downside', 'Base', 'Upside'];
   for (const name of cases) {
-    const result = modelCase(value(name.toLowerCase()), cost, rate, upkeep, discount);
-    const row = output.insertRow();
-    const heading = document.createElement('th');
-    heading.scope = 'row';
-    heading.textContent = name;
-    row.appendChild(heading);
-    row.insertCell().textContent = dollars.format(result.annualCash);
-    row.insertCell().textContent = dollars.format(result.npv);
-    row.insertCell().textContent = result.payback <= usefulLife
-      ? result.payback.toFixed(2) + ' years' : 'Beyond year 4';
+    const result = modelCase(value(name.toLowerCase()), cost, rate, upkeep, discount, ramp);
+    addRow(output, name, [
+      dollars.format(result.periods[1].cash),
+      dollars.format(result.periods[2].cash),
+      dollars.format(result.npv),
+      Number.isFinite(result.payback) ? result.payback.toFixed(2) + ' years' : 'Beyond year 4'
+    ]);
   }
 
-  const valueOfOneDollarPerYear = modelCase(1, 0, 1, 0, discount).npv;
-  const breakEvenHours = Math.ceil((cost / valueOfOneDollarPerYear + upkeep) / rate);
-  const base = modelCase(value('base'), cost, rate, upkeep, discount);
+  const base = modelCase(value('base'), cost, rate, upkeep, discount, ramp);
+  for (const period of base.periods) {
+    addRow(schedule, period.year === 0 ? 'At purchase' : 'Year ' + period.year, [
+      dollars.format(period.cash), dollars.format(period.presentValue),
+      dollars.format(period.cumulative)
+    ]);
+  }
+
+  const costAndUpkeepPV = -modelCase(0, cost, rate, upkeep, discount, ramp).npv;
+  const pvPerAnnualHour = modelCase(1, 0, rate, 0, discount, ramp).npv;
+  const breakEvenHours = Math.ceil(costAndUpkeepPV / pvPerAnnualHour);
   const verdict = base.npv >= 0 ? 'The base case meets the return hurdle.' : 'The base case falls below the return hurdle.';
   decision.textContent = verdict + ' Break-even requires at least ' +
-    breakEvenHours.toLocaleString('en-US') + ' cash-saving hours each year.';
+    breakEvenHours.toLocaleString('en-US') + ' hours saved per year at full operation.';
 }
 
 Object.values(inputs).forEach(input => input.addEventListener('input', update));
