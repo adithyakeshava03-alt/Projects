@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare Madison Metro ridership and service hours across monthly federal transit releases.">
+<title>Madison Metro Ridership and Service | Adithya Keshava</title>
+<link rel="stylesheet" href="../styles.css?v=2">
+<link rel="stylesheet" href="campus-case-study.css">
+<script defer src="campus-feeds.js"></script>
+<script defer src="madison-metro-ridership.js"></script>
+</head>
+<body>
+<header class="topbar wrap">
+  <a class="wordmark" href="../#work"><span aria-hidden="true">ak.</span> Adithya Keshava</a>
+  <a class="text-link" href="../#work">Selected work</a>
+</header>
+<main class="wrap case-study">
+  <h1>Madison Metro Ridership and Service</h1>
+  <p class="case-intro"><strong>Problem.</strong> A change in total ridership doesn’t tell a campus commuter whether buses are carrying more people relative to the service offered.</p>
+  <p class="case-intro"><strong>Solution.</strong> A tracker that pulls each new federal release and compares boardings, service hours, and boardings per service hour with the same month a year earlier.</p>
+  <section class="tool" aria-labelledby="explore-heading">
+    <h2 id="explore-heading">Explore the latest reported months</h2>
+    <div class="controls"><label for="report-month">Service month<select id="report-month" disabled><option>Loading…</option></select></label></div>
+    <button id="refresh-transit" type="button" class="button plain">Check for new release</button>
+    <p id="transit-status" class="status" role="status">Loading federal transit data…</p>
+    <p id="transit-interpretation" class="now" aria-live="polite"></p>
+    <div class="table-wrap">
+      <table id="transit-table" hidden aria-label="Ridership and service compared with the same month last year">
+        <thead><tr><th scope="col">Metric</th><th scope="col" id="selected-header">Selected month</th><th scope="col" id="prior-header">Prior year</th><th scope="col">Change</th></tr></thead>
+        <tbody id="transit-comparison"></tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Recent complete months</summary>
+      <div class="table-wrap">
+        <table id="transit-history-table" hidden aria-label="Recent months of Madison Metro data">
+          <thead><tr><th scope="col">Month</th><th scope="col">Boardings</th><th scope="col">Service hours</th><th scope="col">Boardings per hour</th></tr></thead>
+          <tbody id="transit-history"></tbody>
+        </table>
+      </div>
+    </details>
+    <p class="muted">Service data are published monthly and can be revised. The app checks the federal release when opened or refreshed. <a href="https://data.transportation.gov/Public-Transit/Complete-Monthly-Ridership-with-Adjustments-and-Es/8bui-9xvu">Federal Transit Administration data</a></p>
+  </section>
+  <section class="tool" aria-labelledby="study-heading">
+    <h2 id="study-heading">Case study</h2>
+    <h3>Situation</h3>
+    <p>UW–Madison students use a network that serves the wider city. When Madison Metro reports more boardings, it’s easy to assume that buses are getting busier. The agency might also have increased how many hours it runs buses. Looking at demand and service separately gives those totals context.</p>
+    <h3>Task</h3>
+    <p>Build a comparison someone can repeat after each release. Answer whether Madison’s directly operated bus services carried more people than in the same month last year, how the amount of service changed, and whether the two moved together.</p>
+    <h3>Action</h3>
+    <p>I queried the Federal Transit Administration’s National Transit Database for the City of Madison. I combined motor bus and bus rapid transit from October 2024 onward, using only months with valid boardings and service hours for both. I used the same calendar month a year earlier as the comparison to reduce the influence of seasonal changes. Then I divided total boardings by total vehicle revenue hours. One passenger who transfers counts as two boardings.</p>
+    <h3>Result</h3>
+    <p><strong>In October 2026, boardings rose 5.9% while service hours fell 3.9% compared with October 2025.</strong> Boardings per service hour rose from 34.6 to 38.2, about 10.2% based on the unrounded figures. In that comparison, more boardings came alongside fewer service hours. That’s a reason to look more closely at when and where usage increased.</p>
+    <p>The result covers the bus system included in the analysis. It can inform a question about campus service, but answering it would require route-level or time-of-day data. Boardings per service hour also cannot establish onboard crowding.</p>
+  </section>
+  <div class="actions"><a class="button plain" href="https://github.com/adithyakeshava03-alt/Projects/tree/main/madison-metro-ridership">Source, methods, and comparison data</a></div>
+</main>
+</body>
+</html>

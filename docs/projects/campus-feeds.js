@@ -9,7 +9,7 @@ const madisonTime = new Intl.DateTimeFormat("en-US", {
 const byId = id => document.getElementById(id);
 
 async function getJSON(url) {
-  const response = await fetch(url, {signal: AbortSignal.timeout(14000)});
+  const response = await fetch(url, {cache: "no-cache", signal: AbortSignal.timeout(14000)});
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status);
   return response.json();
 }

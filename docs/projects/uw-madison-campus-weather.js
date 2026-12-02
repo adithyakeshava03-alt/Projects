@@ -1,90 +1,103 @@
 "use strict";
 
-const weatherBase = "https://api.weather.gov";
+const observationUrl = "https://api.weather.gov/stations/KMSN/observations";
+const localClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+});
+const dayLabel = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC", weekday: "short", month: "short", day: "numeric"
+});
+let days = [];
 
-let forecast = null;
-let observation = null;
-
-async function loadForecast() {
-  const point = await getJSON(weatherBase + "/points/" + campus.lat + "," + campus.lon);
-  return (await getJSON(point.properties.forecastHourly)).properties;
+function localFields(date) {
+  const parts = Object.fromEntries(localClock.formatToParts(date).map(p => [p.type, p.value]));
+  return {day: parts.year + "-" + parts.month + "-" + parts.day,
+    minute: Number(parts.hour) * 60 + Number(parts.minute)};
 }
 
-function renderForecast(failed) {
-  const label = byId("weather-status");
-  const table = byId("weather-table");
-  const body = byId("weather-rows");
+function completedDays() {
+  const today = new Date(localFields(Date.now()).day + "T00:00:00Z");
+  return Array.from({length: 5}, (_, index) =>
+    new Date(today.getTime() - (index + 1) * 24 * hour).toISOString().slice(0, 10));
+}
+
+async function readDay(date) {
+  // This UTC window covers both target hours in Central Standard and Daylight Time.
+  const query = new URLSearchParams({
+    start: date + "T12:30:00Z", end: date + "T23:50:00Z", limit: "200"
+  });
+  const {features} = await getJSON(observationUrl + "?" + query);
+  const observations = features.map(({properties}) => {
+    const time = Date.parse(properties.timestamp);
+    if (!Number.isFinite(time)) return null;
+    const local = localFields(time);
+    const celsius = properties.temperature?.value;
+    if (local.day !== date || !Number.isFinite(celsius)) return null;
+    return {time, minute: local.minute, fahrenheit: celsius * 9 / 5 + 32};
+  }).filter(Boolean);
+
+  function nearest(target) {
+    return observations.map(item => ({...item, gap: Math.abs(item.minute - target)}))
+      .filter(item => item.gap <= 30)
+      .sort((a, b) => a.gap - b.gap || a.time - b.time)[0];
+  }
+  return {date, morning: nearest(8 * 60), evening: nearest(17 * 60)};
+}
+
+function renderWeather() {
+  const body = byId("comparison-rows");
   body.replaceChildren();
-  const upcoming = Array.isArray(forecast?.periods) ? forecast.periods
-    .filter(period => Number.isFinite(Date.parse(period.startTime)) && Date.parse(period.endTime) > Date.now())
-    .slice(0, 8) : [];
-  const updated = Date.parse(forecast?.updateTime);
-  if (!upcoming.length || !isFresh(updated, 12 * hour)) {
-    label.textContent = "A recent hourly forecast is unavailable. Try the National Weather Service.";
-    table.hidden = true;
-    return;
+  byId("commute-table").hidden = !days.length;
+  const threshold = Number(byId("cold-threshold").value);
+  const pairs = days.filter(day => day.morning && day.evening);
+  const format = point => point ? point.fahrenheit.toFixed(1) + "°F" : "—";
+  const signed = value => (value > 0 ? "+" : "") + value.toFixed(1) + "°F";
+  if (!pairs.length) {
+    byId("weather-interpretation").textContent = "No dates have both observations in the selected time windows.";
+  } else {
+    const morningCold = pairs.filter(row => row.morning.fahrenheit <= threshold).length;
+    const eveningCold = pairs.filter(row => row.evening.fahrenheit <= threshold).length;
+    const mean = pairs.reduce((total, day) => total + day.evening.fahrenheit - day.morning.fahrenheit, 0) / pairs.length;
+    byId("weather-interpretation").textContent =
+      "At or below " + threshold + "°F at 8 a.m. on " + morningCold + " of " + pairs.length +
+      " matched days and at 5 p.m. on " + eveningCold + " of " + pairs.length +
+      ". Average change from morning to evening: " + signed(mean) + ".";
   }
-
-  const chances = upcoming.map(p => p.probabilityOfPrecipitation?.value).filter(Number.isFinite);
-  label.textContent = (failed ? "Refresh failed. Last forecast issued " : "Forecast issued ") +
-    madisonTime.format(updated) + " Madison time." +
-    (chances.length ? " Highest precipitation chance shown: " + Math.max(...chances) + "%." : "");
-  const temperatures = upcoming.map(period => period.temperature).filter(Number.isFinite);
-  const unit = upcoming[0].temperatureUnit;
-  if (temperatures.length && unit && upcoming.every(period => period.temperatureUnit === unit)) {
-    const low = Math.min(...temperatures);
-    const high = Math.max(...temperatures);
-    label.textContent += " Temperature range: " + (low === high
-      ? low + "°" + unit : low + "–" + high + "°" + unit) + ".";
+  for (const day of days) {
+    const change = day.morning && day.evening
+      ? signed(day.evening.fahrenheit - day.morning.fahrenheit) : "—";
+    addRow(body, [dayLabel.format(new Date(day.date + "T00:00:00Z")),
+      format(day.morning), format(day.evening), change]);
   }
-  for (const period of upcoming) {
-    const chance = period.probabilityOfPrecipitation?.value;
-    addRow(body, [
-      madisonTime.format(new Date(period.startTime)),
-      Number.isFinite(period.temperature) ? period.temperature + "°" + period.temperatureUnit : "—",
-      Number.isFinite(chance) ? chance + "%" : "—",
-      [period.windDirection, period.windSpeed].filter(Boolean).join(" ") || "—",
-      period.shortForecast || "—"
-    ]);
-  }
-  table.hidden = false;
-}
-
-function renderObservation(failed) {
-  const label = byId("weather-now");
-  const observedAt = Date.parse(observation?.timestamp);
-  if (!isFresh(observedAt, 2 * hour)) {
-    label.textContent = "A recent airport observation is unavailable.";
-    return;
-  }
-  const celsius = observation.temperature?.value;
-  const temperature = Number.isFinite(celsius) ? Math.round(celsius * 9 / 5 + 32) + "°F" : "";
-  const values = [temperature, observation.textDescription].filter(Boolean).join(" · ");
-  label.textContent = (failed ? "Last KMSN observation" : "KMSN observation") + " · " +
-    madisonTime.format(observedAt) + (values ? " · " + values : "");
 }
 
 async function refreshWeather() {
   const button = byId("refresh-weather");
   if (button.disabled) return;
   button.disabled = true;
+  const status = byId("weather-status");
+  status.textContent = "Checking airport observations for the last five completed days…";
   try {
-    const [forecastResult, observedResult] = await Promise.allSettled([
-      loadForecast(), getJSON(weatherBase + "/stations/KMSN/observations/latest")
-    ]);
-    if (forecastResult.status === "fulfilled") forecast = forecastResult.value;
-    if (observedResult.status === "fulfilled") observation = observedResult.value.properties;
-    renderForecast(forecastResult.status === "rejected");
-    renderObservation(observedResult.status === "rejected");
+    const dates = completedDays();
+    const results = await Promise.allSettled(dates.map(readDay));
+    const failed = results.filter(result => result.status === "rejected").length;
+    if (failed === dates.length) {
+      status.textContent = days.length
+        ? "The refresh failed. The table still shows the last successful check."
+        : "Airport observations are unavailable. Try refreshing.";
+      return;
+    }
+    days = results.map((result, index) => result.status === "fulfilled"
+      ? result.value : {date: dates[index]});
+    status.textContent = "Checked " + madisonTime.format(Date.now()) + " Madison time." +
+      (failed ? " Data could not be retrieved for " + failed + " of 5 days." : "");
+    renderWeather();
   } finally {
     button.disabled = false;
   }
 }
 
-
+byId("cold-threshold").addEventListener("change", renderWeather);
 byId("refresh-weather").addEventListener("click", refreshWeather);
 refreshWeather();
-setInterval(() => { if (!document.hidden) refreshWeather(); }, 5 * 60 * 1000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) refreshWeather();
-});

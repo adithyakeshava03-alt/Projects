@@ -1,9 +1,0 @@
-forecast_issued_utc,period_start_local,temperature_f,precipitation_probability_pct,wind_direction,wind_speed,forecast
-2026-12-02T20:31:43+00:00,2026-12-02T16:00:00-06:00,51,0,S,10 mph,Mostly Cloudy
-2026-12-02T20:31:43+00:00,2026-12-02T17:00:00-06:00,49,0,S,10 mph,Mostly Cloudy
-2026-12-02T20:31:43+00:00,2026-12-02T18:00:00-06:00,47,0,S,10 mph,Mostly Cloudy
-2026-12-02T20:31:43+00:00,2026-12-02T19:00:00-06:00,46,0,S,10 mph,Mostly Cloudy
-2026-12-02T20:31:43+00:00,2026-12-02T20:00:00-06:00,45,0,S,10 mph,Mostly Cloudy
-2026-12-02T20:31:43+00:00,2026-12-02T21:00:00-06:00,46,0,S,10 mph,Mostly Cloudy
-2026-12-02T20:31:43+00:00,2026-12-02T22:00:00-06:00,45,0,S,10 mph,Mostly Cloudy
-2026-12-02T20:31:43+00:00,2026-12-02T23:00:00-06:00,45,1,S,10 mph,Mostly Cloudy
