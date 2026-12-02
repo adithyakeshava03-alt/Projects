@@ -12,7 +12,8 @@ A collection of projects in data analysis, programming, and research.
 
 ## Live campus tools
 
-- [UW–Madison Bike and Dock Finder](https://adithyakeshava03-alt.github.io/Projects/projects/uw-campus-live.html#bikes) · [Campus Weather](https://adithyakeshava03-alt.github.io/Projects/projects/uw-campus-live.html#weather) · [Project documentation](uw-campus-live/)
+- [UW–Madison Bike and Dock Finder](uw-madison-bike-finder/) · [Live tool and case study](https://adithyakeshava03-alt.github.io/Projects/projects/uw-madison-bike-finder.html)
+- [UW–Madison Campus Weather](uw-madison-campus-weather/) · [Live tool and case study](https://adithyakeshava03-alt.github.io/Projects/projects/uw-madison-campus-weather.html)
 
 ## Personal portfolio
 

@@ -1,25 +1,6 @@
 "use strict";
 
-const campus = {lat: 43.075, lon: -89.405};
 const bikesFeed = "https://gbfs.bcycle.com/bcycle_madison/gbfs.json";
-const weatherBase = "https://api.weather.gov";
-const hour = 60 * 60 * 1000;
-const madisonTime = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit"
-});
-
-const byId = id => document.getElementById(id);
-
-async function getJSON(url) {
-  const response = await fetch(url, {signal: AbortSignal.timeout(14000)});
-  if (!response.ok) throw new Error("Feed returned HTTP " + response.status);
-  return response.json();
-}
-
-function addRow(body, values) {
-  const row = body.insertRow();
-  for (const value of values) row.insertCell().textContent = value;
-}
 
 function distanceMiles(a, b) {
   const radians = degrees => degrees * Math.PI / 180;
@@ -31,9 +12,6 @@ function distanceMiles(a, b) {
 }
 
 const flagOn = value => value === 1 || value === true;
-const isFresh = (stamp, maxAge) => Number.isFinite(stamp) &&
-  stamp <= Date.now() + 5 * 60 * 1000 && Date.now() - stamp <= maxAge;
-
 let bikeSnapshot = null;
 let bikeError = false;
 
@@ -124,87 +102,12 @@ async function refreshBikes() {
   }
 }
 
-let forecast = null;
-let observation = null;
-
-async function loadForecast() {
-  const point = await getJSON(weatherBase + "/points/" + campus.lat + "," + campus.lon);
-  return (await getJSON(point.properties.forecastHourly)).properties;
-}
-
-function renderForecast(failed) {
-  const label = byId("weather-status");
-  const table = byId("weather-table");
-  const body = byId("weather-rows");
-  body.replaceChildren();
-  const upcoming = Array.isArray(forecast?.periods) ? forecast.periods
-    .filter(period => Date.parse(period.endTime) > Date.now()).slice(0, 8) : [];
-  const updated = Date.parse(forecast?.updateTime);
-  if (!upcoming.length || !isFresh(updated, 12 * hour)) {
-    label.textContent = "A recent hourly forecast is unavailable. Try the National Weather Service.";
-    table.hidden = true;
-    return;
-  }
-
-  const chances = upcoming.map(p => p.probabilityOfPrecipitation?.value).filter(Number.isFinite);
-  label.textContent = (failed ? "Refresh failed. Last forecast issued " : "Forecast issued ") +
-    madisonTime.format(updated) + " Madison time." +
-    (chances.length ? " Highest precipitation chance shown: " + Math.max(...chances) + "%." : "");
-  for (const period of upcoming) {
-    const chance = period.probabilityOfPrecipitation?.value;
-    addRow(body, [
-      madisonTime.format(new Date(period.startTime)),
-      Number.isFinite(period.temperature) ? period.temperature + "°" + period.temperatureUnit : "—",
-      Number.isFinite(chance) ? chance + "%" : "—",
-      [period.windDirection, period.windSpeed].filter(Boolean).join(" ") || "—",
-      period.shortForecast || "—"
-    ]);
-  }
-  table.hidden = false;
-}
-
-function renderObservation(failed) {
-  const label = byId("weather-now");
-  const observedAt = Date.parse(observation?.timestamp);
-  if (!isFresh(observedAt, 2 * hour)) {
-    label.textContent = "A recent airport observation is unavailable.";
-    return;
-  }
-  const celsius = observation.temperature?.value;
-  const temperature = Number.isFinite(celsius) ? Math.round(celsius * 9 / 5 + 32) + "°F" : "";
-  const values = [temperature, observation.textDescription].filter(Boolean).join(" · ");
-  label.textContent = (failed ? "Last KMSN observation" : "KMSN observation") + " · " +
-    madisonTime.format(observedAt) + (values ? " · " + values : "");
-}
-
-async function refreshWeather() {
-  const button = byId("refresh-weather");
-  if (button.disabled) return;
-  button.disabled = true;
-  try {
-    const [forecastResult, observedResult] = await Promise.allSettled([
-      loadForecast(), getJSON(weatherBase + "/stations/KMSN/observations/latest")
-    ]);
-    if (forecastResult.status === "fulfilled") forecast = forecastResult.value;
-    if (observedResult.status === "fulfilled") observation = observedResult.value.properties;
-    renderForecast(forecastResult.status === "rejected");
-    renderObservation(observedResult.status === "rejected");
-  } finally {
-    button.disabled = false;
-  }
-}
 
 byId("refresh-bikes").addEventListener("click", refreshBikes);
-byId("refresh-weather").addEventListener("click", refreshWeather);
 byId("anchor").addEventListener("change", renderBikes);
 byId("mode").addEventListener("change", renderBikes);
-
 refreshBikes();
-refreshWeather();
 setInterval(() => { if (!document.hidden) refreshBikes(); }, 60 * 1000);
-setInterval(() => { if (!document.hidden) refreshWeather(); }, 5 * 60 * 1000);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) return;
-  refreshBikes();
-  refreshWeather();
+  if (!document.hidden) refreshBikes();
 });

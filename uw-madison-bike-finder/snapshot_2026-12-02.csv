@@ -1,0 +1,5 @@
+feed_updated_utc,reference_station,station,station_id,latitude,longitude,distance_miles,bikes_available,docks_available,is_installed,is_renting,is_returning,station_reported_utc
+2026-12-02T22:45:24+00:00,Memorial Union,Memorial Union,bcycle_madison_1888,43.07702,-89.40053,0.0000,0,17,1,1,1,2026-12-02T22:45:24+00:00
+2026-12-02T22:45:24+00:00,Memorial Union,Library Mall,bcycle_madison_3696,43.07487,-89.39955,0.1566,1,10,1,1,1,2026-12-02T22:45:24+00:00
+2026-12-02T22:45:24+00:00,Lakeshore @ Dejope,Lakeshore @ Dejope,bcycle_madison_1906,43.07754,-89.41631,0.0000,14,0,1,1,1,2026-12-02T22:45:24+00:00
+2026-12-02T22:45:24+00:00,Lakeshore @ Dejope,The Bakke Center,bcycle_madison_7620,43.0765,-89.41867,0.1391,5,11,1,1,1,2026-12-02T22:45:24+00:00

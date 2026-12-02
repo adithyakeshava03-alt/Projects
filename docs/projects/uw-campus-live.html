@@ -3,71 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Find Madison BCycle bikes and empty docks near campus, and check the latest National Weather Service forecast for UW–Madison.">
-<title>UW–Madison Campus Live | Adithya Keshava</title>
+<title>UW–Madison Campus Projects | Adithya Keshava</title>
 <link rel="stylesheet" href="../styles.css?v=2">
-<style>
-main { padding-block: 24px 44px; }
-main h1 { font-size: clamp(2rem, 6vw, 3.8rem); }
-.tool { margin-top: 22px; padding: clamp(15px, 3vw, 26px); background: var(--white); border: 1px solid var(--line); border-radius: 11px; }
-.tool p { margin-top: 7px; }
-.muted { color: var(--muted); }
-.controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 14px 0; }
-label { display:block; font-weight: 650; }
-select { display:block; width:100%; font: inherit; padding: 8px; margin-top: 4px; border-radius: 6px; border: 1px solid #80998b; background: white; color: inherit; }
-button { font-family: inherit; cursor: pointer; }
-button:disabled { opacity: .6; cursor: wait; }
-.status { min-height: 1.6em; font-size: .9rem; color: var(--muted); }
-.table-wrap { overflow-x: auto; margin-top: 10px; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th,td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; }
-thead { background: var(--green-soft); }
-th { font-weight: 650; }
-.now { font-weight: 700; }
-tr td[data-value] { white-space: nowrap; }
-@media (max-width: 550px) { .controls { grid-template-columns: minmax(0,1fr); } }
-</style>
-<script defer src="uw-campus-live.js"></script>
+<link rel="stylesheet" href="campus-case-study.css">
+<script>
+const project = {"#bikes":"uw-madison-bike-finder.html","#weather":"uw-madison-campus-weather.html"}[location.hash];
+if (project) location.replace(project);
+</script>
 </head>
 <body>
-<header class="topbar wrap">
-  <a class="wordmark" href="../#work"><span aria-hidden="true">ak.</span> Adithya Keshava</a>
-  <a class="text-link" href="../#work">Selected work</a>
-</header>
+<header class="topbar wrap"><a class="wordmark" href="../#work"><span aria-hidden="true">ak.</span> Adithya Keshava</a></header>
 <main class="wrap">
-  <h1>UW–Madison Campus Live</h1>
-  <nav class="actions" aria-label="Campus tools"><a class="text-link" href="#bikes">Bike and dock finder</a><a class="text-link" href="#weather">Campus weather</a></nav>
-  <section class="tool" id="bikes" aria-labelledby="bikes-title">
-    <h2 id="bikes-title">Bike and dock finder</h2>
-    <p>Find the nearest station reporting a bike to pick up or a dock for your return.</p>
-    <div class="controls">
-      <label for="anchor">Start near<select id="anchor"><option value="">Central campus</option></select></label>
-      <label for="mode">I need<select id="mode"><option value="pickup">A bike</option><option value="return">An empty dock</option></select></label>
-    </div>
-    <button id="refresh-bikes" type="button" class="button plain">Refresh availability</button>
-    <p id="bike-status" class="status" role="status">Loading Madison BCycle availability…</p>
-    <div class="table-wrap">
-      <table id="bike-table" hidden aria-label="Nearest available bike-share stations">
-        <thead><tr><th scope="col">Station</th><th scope="col">Distance</th><th scope="col">Bikes</th><th scope="col">Empty docks</th></tr></thead>
-        <tbody id="bike-rows"></tbody>
-      </table>
-    </div>
-    <p class="muted">Distances are straight-line estimates. Availability refreshes every minute while this tab is visible. Madison BCycle operates seasonally. <a href="https://madison.bcycle.com/map/">Madison BCycle</a></p>
-  </section>
-  <section class="tool" id="weather" aria-labelledby="weather-title">
-    <h2 id="weather-title">Campus weather</h2>
-    <p>Check the latest nearby observation and compare the next eight hours on campus.</p>
-    <button id="refresh-weather" type="button" class="button plain">Refresh weather</button>
-    <p id="weather-now" class="now" role="status">Loading the latest observation…</p>
-    <p id="weather-status" class="status" role="status">Loading the hourly forecast…</p>
-    <div class="table-wrap">
-      <table id="weather-table" hidden aria-label="Campus hourly weather forecast">
-        <thead><tr><th scope="col">Madison time</th><th scope="col">Temperature</th><th scope="col">Precipitation chance</th><th scope="col">Wind</th><th scope="col">Forecast</th></tr></thead>
-        <tbody id="weather-rows"></tbody>
-      </table>
-    </div>
-    <p class="muted">The hourly forecast uses a central campus point. The latest observation comes from Madison’s airport (KMSN). Weather refreshes every five minutes while this tab is visible. <a href="https://www.weather.gov/documentation/services-web-api">National Weather Service</a></p>
-  </section>
+  <h1>UW–Madison campus projects</h1>
+  <div class="actions">
+    <a class="button plain" href="uw-madison-bike-finder.html">Bike and Dock Finder</a>
+    <a class="button plain" href="uw-madison-campus-weather.html">Campus Weather</a>
+  </div>
 </main>
 </body>
 </html>
