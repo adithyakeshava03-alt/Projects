@@ -17,8 +17,8 @@
 </header>
 <main class="wrap case-study">
   <h1>Madison Metro Ridership and Service</h1>
-  <p class="case-intro"><strong>Problem.</strong> A change in total ridership doesn’t tell a campus commuter whether buses are carrying more people relative to the service offered.</p>
-  <p class="case-intro"><strong>Solution.</strong> A tracker that pulls each new federal release and compares boardings, service hours, and boardings per service hour with the same month a year earlier.</p>
+  <p class="case-intro">A change in total ridership doesn’t tell a campus commuter whether buses are carrying more people relative to the service offered.</p>
+  <p class="case-intro">I built a tracker that pulls each new federal release and compares boardings, service hours, and boardings per service hour with the same month a year earlier.</p>
   <section class="tool" aria-labelledby="explore-heading">
     <h2 id="explore-heading">Explore the latest reported months</h2>
     <div class="controls"><label for="report-month">Service month<select id="report-month" disabled><option>Loading…</option></select></label></div>
@@ -44,13 +44,13 @@
   </section>
   <section class="tool" aria-labelledby="study-heading">
     <h2 id="study-heading">Case study</h2>
-    <h3>Situation</h3>
+    <h3>Why boarding totals need context</h3>
     <p>UW–Madison students use a network that serves the wider city. When Madison Metro reports more boardings, it’s easy to assume that buses are getting busier. The agency might also have increased how many hours it runs buses. Looking at demand and service separately gives those totals context.</p>
-    <h3>Task</h3>
+    <h3>What the monthly comparison measures</h3>
     <p>Build a comparison someone can repeat after each release. Answer whether Madison’s directly operated bus services carried more people than in the same month last year, how the amount of service changed, and whether the two moved together.</p>
-    <h3>Action</h3>
+    <h3>How I combined ridership and service data</h3>
     <p>I queried the Federal Transit Administration’s National Transit Database for the City of Madison. I combined motor bus and bus rapid transit from October 2024 onward, using only months with valid boardings and service hours for both. I used the same calendar month a year earlier as the comparison to reduce the influence of seasonal changes. Then I divided total boardings by total vehicle revenue hours. One passenger who transfers counts as two boardings.</p>
-    <h3>Result</h3>
+    <h3>October 2026 had more boardings and fewer service hours</h3>
     <p><strong>In October 2026, boardings rose 5.9% while service hours fell 3.9% compared with October 2025.</strong> Boardings per service hour rose from 34.6 to 38.2, about 10.2% based on the unrounded figures. In that comparison, more boardings came alongside fewer service hours. That’s a reason to look more closely at when and where usage increased.</p>
     <p>The result covers the bus system included in the analysis. It can inform a question about campus service, but answering it would require route-level or time-of-day data. Boardings per service hour also cannot establish onboard crowding.</p>
   </section>

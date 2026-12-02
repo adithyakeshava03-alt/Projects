@@ -17,8 +17,8 @@
 </header>
 <main class="wrap case-study">
   <h1>UW–Madison Commute Temperature Patterns</h1>
-  <p class="case-intro"><strong>Problem.</strong> If you walk to campus in the morning and leave in the evening, one daily temperature gives you little sense of what both trips tend to feel like.</p>
-  <p class="case-intro"><strong>Solution.</strong> Compare actual temperature observations near 8 a.m. and 5 p.m. across the last five completed days. Choose a threshold to see how often each trip fell at or below it.</p>
+  <p class="case-intro">If you walk to campus in the morning and leave in the evening, one daily temperature gives you little sense of what both trips tend to feel like.</p>
+  <p class="case-intro">I built a tracker that compares actual temperature observations near 8 a.m. and 5 p.m. across the last five completed days. Choose a threshold to see how often each trip fell at or below it.</p>
   <section class="tool" aria-labelledby="explore-heading">
     <h2 id="explore-heading">Compare recent mornings and evenings</h2>
     <div class="controls">
@@ -39,13 +39,13 @@
   </section>
   <section class="tool" aria-labelledby="study-heading">
     <h2 id="study-heading">Case study</h2>
-    <h3>Situation</h3>
+    <h3>Why a daily high misses the commute</h3>
     <p>A student might cross campus twice on the same day, several hours apart. A daily high can make the day sound warmer than either trip. I wanted to compare temperatures at two repeatable times across several days.</p>
-    <h3>Task</h3>
+    <h3>What makes the two trips comparable</h3>
     <p>Measure how often each commute window is cold by the student’s own definition. Keep the comparison fair by using the same set of days for morning and evening, and show how large the difference was on each day.</p>
-    <h3>Action</h3>
+    <h3>How I paired morning and evening readings</h3>
     <p>I fetched Madison airport observations from the National Weather Service and converted each timestamp to Central time. For each of the five previous local dates, I chose the reading closest to 8 a.m. and to 5 p.m., within 30 minutes of each target. I converted temperatures to Fahrenheit and used only matched pairs for the threshold counts and average evening-minus-morning difference. Missing readings appear as gaps.</p>
-    <h3>Result</h3>
+    <h3>Warmer evenings rarely changed the decision to bring a layer</h3>
     <p><strong>From November 27 to December 1, 2026, all five mornings were at or below 40°F. Four of five evenings were, too.</strong> Evenings averaged about 3°F warmer, but that difference rarely changed the decision at a 40°F threshold. If 40°F is your cutoff for bringing a layer, the morning and return trips both called for one on four of the five days.</p>
     <p>That finding describes one five-day period at the airport. The rolling comparison can show when the pattern changes. Use the forecast for an upcoming trip.</p>
   </section>

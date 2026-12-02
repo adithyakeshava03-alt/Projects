@@ -1,18 +1,18 @@
 # Madison Metro Ridership and Service
 
-**Problem.** A higher monthly boarding total can reflect more demand, more service, or both. The total alone leaves these explanations unresolved.
+A higher monthly boarding total can reflect more demand, more service, or both. The total alone leaves these explanations unresolved.
 
-**Solution.** Compare boardings and vehicle revenue hours with the same month last year. Calculate boardings per service hour to measure usage relative to service supplied. [Open the tracker and case study](https://adithyakeshava03-alt.github.io/Projects/projects/madison-metro-ridership.html).
+I built a tracker that compares boardings and vehicle revenue hours with the same month last year. It calculates boardings per service hour to show how much use the service gets. [Open the tracker and case study](https://adithyakeshava03-alt.github.io/Projects/projects/madison-metro-ridership.html).
 
-## Situation
+## Why boarding totals need context
 
 UW–Madison is part of a wider transit network. Systemwide data can support a recurring discussion of demand and service. They can also identify which months deserve a closer route-level look.
 
-## Task
+## What the monthly comparison measures
 
 Make it possible to repeat the comparison after each new federal release. Use comparable bus modes, show both demand and service, and identify when a prior-year comparison is missing.
 
-## Action
+## How I combined ridership and service data
 
 1. Query the [FTA Complete Monthly Ridership dataset](https://data.transportation.gov/Public-Transit/Complete-Monthly-Ridership-with-Adjustments-and-Es/8bui-9xvu) for City of Madison agency ID 50005. Filter to directly operated motor bus (MB) and bus rapid transit (RB).
 2. Group rows by month from October 2024 onward. Require valid counts and positive hours for both modes, then sum boardings and hours across the modes.
@@ -21,7 +21,7 @@ Make it possible to repeat the comparison after each new federal release. Use co
 
 Vehicle revenue hours are the hours of service counted by the agency, including layovers and recovery time. Each boarding is counted separately, so a transfer can add another boarding. [FTA monthly data documentation](https://www.transit.dot.gov/ntd/monthly-ridership).
 
-## Result
+## October 2026 had more boardings and fewer service hours
 
 | Metric | October 2025 | October 2026 | Change |
 | --- | ---: | ---: | ---: |
