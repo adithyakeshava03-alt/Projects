@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse equipment investment</title>
+<style>
+:root { font-family: 'DM Sans', system-ui, sans-serif; color: #182923; background: #f5f6f2; }
+body { max-width: 920px; margin: 0 auto; padding: 40px 20px; }
+header { border-bottom: 3px solid #2b674f; padding-bottom: 18px; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); margin: 0 0 9px; letter-spacing: -.035em; }
+h2 { margin: 0 0 14px; font-size: 1.25rem; }
+p { line-height: 1.55; margin: 8px 0; }
+section { margin-top: 20px; background: white; border: 1px solid #dbe2db; border-radius: 10px; padding: 20px; }
+.inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 16px; }
+label { display: grid; gap: 6px; font-size: .92rem; }
+input { width: 100%; box-sizing: border-box; border: 1px solid #788d80; padding: 8px; border-radius: 5px; font: inherit; color: inherit; }
+input:focus { outline: 2px solid #2b674f; outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+th, td { text-align: right; padding: 10px; border-bottom: 1px solid #dbe2db; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead { background: #eff4ed; }
+tbody tr:nth-child(2) { font-weight: 700; }
+.results { overflow-x: auto; }
+#decision { margin-top: 14px; font-weight: 700; }
+#inputError { color: #912b21; }
+.note { font-size: .9rem; }
+</style>
+</head>
+<body>
+<header>
+<a href="../#work">Back to selected work</a>
+<h1>Warehouse equipment investment</h1>
+<p>Should a retailer spend $85,000 on equipment that reduces paid overtime? Change the illustrative assumptions to see what would make the investment worthwhile.</p>
+</header>
+<section>
+<h2>Shared assumptions</h2>
+<div class="inputs">
+<label>Upfront equipment cost ($)<input id="cost" type="number" min="1" value="85000"></label>
+<label>Cash saved per overtime hour ($)<input id="rate" type="number" min="0.01" step="0.01" value="35"></label>
+<label>Annual upkeep ($)<input id="upkeep" type="number" min="0" value="5500"></label>
+<label>Annual discount rate (%)<input id="discount" type="number" min="0" step="0.1" value="10"></label>
+</div>
+<p class="note">The equipment lasts four years. Cash savings arrive at year-end. This example uses pre-tax cash flows and assumes zero resale value.</p>
+</section>
+<section>
+<h2>Annual overtime hours eliminated</h2>
+<div class="inputs">
+<label>Downside<input id="downside" type="number" min="0" value="780"></label>
+<label>Base<input id="base" type="number" min="0" value="960"></label>
+<label>Upside<input id="upside" type="number" min="0" value="1140"></label>
+</div>
+<p id="inputError" role="alert" hidden>Enter valid values in all seven fields.</p>
+</section>
+<section aria-labelledby="resultsTitle">
+<h2 id="resultsTitle">Four-year investment results</h2>
+<div class="results">
+<table>
+<thead><tr><th scope="col">Case</th><th scope="col">Annual cash benefit</th><th scope="col">NPV</th><th scope="col">Simple payback</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+</div>
+<p id="decision" aria-live="polite"></p>
+</section>
+<section>
+<h2>How the calculations work</h2>
+<p><strong>Annual cash benefit</strong> = hours eliminated × cash saved per hour − upkeep.</p>
+<p><strong>Net present value (NPV)</strong> = sum of annual cash benefits discounted to today − upfront cost.</p>
+<p><strong>Simple payback</strong> = upfront cost ÷ annual cash benefit. The result expresses years of annual benefit without discounting.</p>
+</section>
+<script>
+const usefulLife = 4;
+const ids = ['cost', 'rate', 'upkeep', 'discount', 'downside', 'base', 'upside'];
+const inputs = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+const output = document.getElementById('results');
+const decision = document.getElementById('decision');
+const inputError = document.getElementById('inputError');
+const dollars = new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: 'USD', maximumFractionDigits: 0
+});
+
+function modelCase(hours, cost, rate, upkeep, discount) {
+  const annualCash = hours * rate - upkeep;
+  let discountedCash = 0;
+  for (let year = 1; year <= usefulLife; year++) {
+    discountedCash += annualCash / (1 + discount) ** year;
+  }
+  return {
+    annualCash,
+    npv: discountedCash - cost,
+    payback: annualCash > 0 ? cost / annualCash : Infinity
+  };
+}
+
+function update() {
+  output.replaceChildren();
+  const invalid = Object.values(inputs).some(input =>
+    !Number.isFinite(input.valueAsNumber) || !input.checkValidity());
+  inputError.hidden = !invalid;
+  if (invalid) {
+    decision.textContent = '';
+    return;
+  }
+  const value = id => inputs[id].valueAsNumber;
+  const cost = value('cost');
+  const rate = value('rate');
+  const upkeep = value('upkeep');
+  const discount = value('discount') / 100;
+  const cases = ['Downside', 'Base', 'Upside'];
+  for (const name of cases) {
+    const result = modelCase(value(name.toLowerCase()), cost, rate, upkeep, discount);
+    const row = output.insertRow();
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = name;
+    row.appendChild(heading);
+    row.insertCell().textContent = dollars.format(result.annualCash);
+    row.insertCell().textContent = dollars.format(result.npv);
+    row.insertCell().textContent = result.payback <= usefulLife
+      ? result.payback.toFixed(2) + ' years' : 'Beyond year 4';
+  }
+
+  const valueOfOneDollarPerYear = modelCase(1, 0, 1, 0, discount).npv;
+  const breakEvenHours = Math.ceil((cost / valueOfOneDollarPerYear + upkeep) / rate);
+  const base = modelCase(value('base'), cost, rate, upkeep, discount);
+  const verdict = base.npv >= 0 ? 'The base case meets the return hurdle.' : 'The base case falls below the return hurdle.';
+  decision.textContent = verdict + ' Break-even requires at least ' +
+    breakEvenHours.toLocaleString('en-US') + ' cash-saving hours each year.';
+}
+
+Object.values(inputs).forEach(input => input.addEventListener('input', update));
+update();
+</script>
+</body>
+</html>

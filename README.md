@@ -5,6 +5,11 @@ A collection of projects in data analysis, programming, and research.
 
 [Mutual Fund Portfolio Performance Dashboard](https://mutual-fund-dashboard-kpbu2ynlrqzkr2hlwcnaru.streamlit.app/) · [Project and source code](mutual-fund-dashboard/)
 
+## Decision projects
+
+- [Checkout A/B Test](checkout-experiment/) · [Case study](https://adithyakeshava03-alt.github.io/Projects/projects/checkout-experiment.html)
+- [Warehouse Equipment Investment](capital-budgeting/) · [Interactive model](https://adithyakeshava03-alt.github.io/Projects/projects/warehouse-equipment.html)
+
 ## Personal portfolio
 
 [Visit Adithya Keshava’s portfolio](https://adithyakeshava03-alt.github.io/Projects/)
