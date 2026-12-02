@@ -7,8 +7,8 @@
 <title>UW–Madison Commute Temperature Patterns | Adithya Keshava</title>
 <link rel="stylesheet" href="../styles.css?v=2">
 <link rel="stylesheet" href="campus-case-study.css">
-<script defer src="campus-feeds.js"></script>
-<script defer src="uw-madison-campus-weather.js"></script>
+<script defer src="campus-feeds.js?v=2"></script>
+<script defer src="uw-madison-campus-weather.js?v=2"></script>
 </head>
 <body>
 <header class="topbar wrap">
@@ -35,7 +35,7 @@
         <tbody id="comparison-rows"></tbody>
       </table>
     </div>
-    <p class="muted">The five-day window moves forward as new local days finish. The National Weather Service station at Madison’s airport is a nearby proxy for campus. <a href="https://www.weather.gov/documentation/services-web-api">National Weather Service data</a></p>
+    <p class="muted">The tracker checks hourly while the tab is visible and rolls the five-day window forward after midnight in Madison. The National Weather Service station at Madison’s airport is a nearby proxy for campus. <a href="https://www.weather.gov/documentation/services-web-api">National Weather Service data</a></p>
   </section>
   <section class="tool" aria-labelledby="study-heading">
     <h2 id="study-heading">Case study</h2>
@@ -45,7 +45,7 @@
     <p>Measure how often each commute window is cold by the student’s own definition. Keep the comparison fair by using the same set of days for morning and evening, and show how large the difference was on each day.</p>
     <h3>How I paired morning and evening readings</h3>
     <p>I fetched Madison airport observations from the National Weather Service and converted each timestamp to Central time. For each of the five previous local dates, I chose the reading closest to 8 a.m. and to 5 p.m., within 30 minutes of each target. I converted temperatures to Fahrenheit and used only matched pairs for the threshold counts and average evening-minus-morning difference. Missing readings appear as gaps.</p>
-    <h3>Warmer evenings rarely changed the decision to bring a layer</h3>
+    <h3>Late November 2026 example: a layer still made sense for both trips</h3>
     <p><strong>From November 27 to December 1, 2026, all five mornings were at or below 40°F. Four of five evenings were, too.</strong> Evenings averaged about 3°F warmer, but that difference rarely changed the decision at a 40°F threshold. If 40°F is your cutoff for bringing a layer, the morning and return trips both called for one on four of the five days.</p>
     <p>That finding describes one five-day period at the airport. The rolling comparison can show when the pattern changes. Use the forecast for an upcoming trip.</p>
   </section>

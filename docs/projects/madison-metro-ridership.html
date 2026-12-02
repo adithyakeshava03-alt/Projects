@@ -7,8 +7,8 @@
 <title>Madison Metro Ridership and Service | Adithya Keshava</title>
 <link rel="stylesheet" href="../styles.css?v=2">
 <link rel="stylesheet" href="campus-case-study.css">
-<script defer src="campus-feeds.js"></script>
-<script defer src="madison-metro-ridership.js"></script>
+<script defer src="campus-feeds.js?v=2"></script>
+<script defer src="madison-metro-ridership.js?v=2"></script>
 </head>
 <body>
 <header class="topbar wrap">
@@ -40,7 +40,7 @@
         </table>
       </div>
     </details>
-    <p class="muted">Service data are published monthly and can be revised. The app checks the federal release when opened or refreshed. <a href="https://data.transportation.gov/Public-Transit/Complete-Monthly-Ridership-with-Adjustments-and-Es/8bui-9xvu">Federal Transit Administration data</a></p>
+    <p class="muted">Service data are published monthly and can be revised. The tracker checks on open and every six hours while the tab is visible. Choose “Latest reported month” to follow new releases. <a href="https://data.transportation.gov/Public-Transit/Complete-Monthly-Ridership-with-Adjustments-and-Es/8bui-9xvu">Federal Transit Administration data</a></p>
   </section>
   <section class="tool" aria-labelledby="study-heading">
     <h2 id="study-heading">Case study</h2>
@@ -50,7 +50,7 @@
     <p>Build a comparison someone can repeat after each release. Answer whether Madison’s directly operated bus services carried more people than in the same month last year, how the amount of service changed, and whether the two moved together.</p>
     <h3>How I combined ridership and service data</h3>
     <p>I queried the Federal Transit Administration’s National Transit Database for the City of Madison. I combined motor bus and bus rapid transit from October 2024 onward, using only months with valid boardings and service hours for both. I used the same calendar month a year earlier as the comparison to reduce the influence of seasonal changes. Then I divided total boardings by total vehicle revenue hours. One passenger who transfers counts as two boardings.</p>
-    <h3>October 2026 had more boardings and fewer service hours</h3>
+    <h3>October 2026 example: more boardings and fewer service hours</h3>
     <p><strong>In October 2026, boardings rose 5.9% while service hours fell 3.9% compared with October 2025.</strong> Boardings per service hour rose from 34.6 to 38.2, about 10.2% based on the unrounded figures. In that comparison, more boardings came alongside fewer service hours. That’s a reason to look more closely at when and where usage increased.</p>
     <p>The result covers the bus system included in the analysis. It can inform a question about campus service, but answering it would require route-level or time-of-day data. Boardings per service hour also cannot establish onboard crowding.</p>
   </section>

@@ -17,7 +17,7 @@ Create a table that moves forward as new days finish. Show how many matched days
 1. Fetch historical observations from [National Weather Service station KMSN](https://api.weather.gov/stations/KMSN/observations) for the five most recent finished dates in Madison time. KMSN is a nearby airport station and serves as a campus-area proxy.
 2. Convert each timestamp to Central time and keep the closest valid temperature within 30 minutes of each target. Convert temperatures from Celsius to Fahrenheit.
 3. Display missing values as gaps. Restrict threshold counts and average evening-minus-morning differences to days with both readings.
-4. Request the current five-day window whenever the page opens or someone refreshes it. The API makes recent observations available as they are reported. [NWS API documentation](https://www.weather.gov/documentation/services-web-api).
+4. Request the current five-day window when the page opens, hourly while the tab is visible, at the Madison date rollover, or on manual refresh. The API makes recent observations available as they are reported. [NWS API documentation](https://www.weather.gov/documentation/services-web-api).
 
 ## Warmer evenings rarely changed the decision to bring a layer
 

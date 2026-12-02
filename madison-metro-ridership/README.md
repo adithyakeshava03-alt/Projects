@@ -17,7 +17,7 @@ Make it possible to repeat the comparison after each new federal release. Use co
 1. Query the [FTA Complete Monthly Ridership dataset](https://data.transportation.gov/Public-Transit/Complete-Monthly-Ridership-with-Adjustments-and-Es/8bui-9xvu) for City of Madison agency ID 50005. Filter to directly operated motor bus (MB) and bus rapid transit (RB).
 2. Group rows by month from October 2024 onward. Require valid counts and positive hours for both modes, then sum boardings and hours across the modes.
 3. Divide total boardings by total vehicle revenue hours. Calculate percentage changes against the same calendar month a year earlier. The ratio uses the combined totals, so a small mode does not get the same weight as a larger one.
-4. Fetch the newest published data whenever the page opens or someone refreshes it. The FTA publishes service months on a monthly cycle. The dataset can incorporate revisions and estimates.
+4. Fetch the newest published data on open, every six hours while the tab is visible, or on manual refresh. The default “Latest reported month” view follows each new complete month. A manually chosen month stays selected. The FTA publishes service months on a monthly cycle. The dataset can incorporate revisions and estimates.
 
 Vehicle revenue hours are the hours of service counted by the agency, including layovers and recovery time. Each boarding is counted separately, so a transfer can add another boarding. [FTA monthly data documentation](https://www.transit.dot.gov/ntd/monthly-ridership).
 

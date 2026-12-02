@@ -10,6 +10,8 @@ const number = new Intl.NumberFormat("en-US");
 const roundOne = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1, minimumFractionDigits: 1});
 const monthLabel = new Intl.DateTimeFormat("en-US", {month: "long", year: "numeric", timeZone: "UTC"});
 let months = new Map();
+let latestMonth = "";
+let checkedAt;
 
 function formatMonth(key) {
   return monthLabel.format(new Date(key + "-01T00:00:00Z"));
@@ -45,7 +47,8 @@ function annualChange(value, prior) {
 }
 
 function compareMonths() {
-  const key = byId("report-month").value;
+  const selection = byId("report-month").value;
+  const key = selection === "latest" ? latestMonth : selection;
   const current = months.get(key);
   if (!current) return;
   const priorKey = (Number(key.slice(0, 4)) - 1) + key.slice(4);
@@ -87,17 +90,22 @@ async function refreshTransit() {
     const keys = [...next.keys()].sort().reverse();
     if (!keys.length) throw new Error("No complete months");
     months = next;
+    latestMonth = keys[0];
+    checkedAt = Date.now();
     const selector = byId("report-month");
     const selected = selector.value;
-    selector.replaceChildren(...keys.map(key => new Option(formatMonth(key), key)));
+    selector.replaceChildren(
+      new Option("Latest reported month", "latest"),
+      ...keys.map(key => new Option(formatMonth(key), key))
+    );
     if (months.has(selected)) selector.value = selected;
     selector.disabled = false;
-    status.textContent = "Latest complete service month: " + formatMonth(keys[0]) +
-      ". Checked " + madisonTime.format(Date.now()) + " Madison time.";
+    status.textContent = "Latest complete service month: " + formatMonth(latestMonth) +
+      ". Checked " + feedCheckTime.format(checkedAt) + " Madison time.";
     compareMonths();
   } catch {
     status.textContent = months.size
-      ? "The FTA refresh failed. The table still shows the last successful check."
+      ? "The FTA refresh failed. Showing the data last checked " + feedCheckTime.format(checkedAt) + " Madison time."
       : "FTA data are unavailable. Try refreshing the release.";
   } finally {
     button.disabled = false;
@@ -105,5 +113,4 @@ async function refreshTransit() {
 }
 
 byId("report-month").addEventListener("change", compareMonths);
-byId("refresh-transit").addEventListener("click", refreshTransit);
-refreshTransit();
+scheduleFeedRefresh(byId("refresh-transit"), refreshTransit, 6 * hour);

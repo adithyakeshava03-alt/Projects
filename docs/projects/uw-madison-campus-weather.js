@@ -9,6 +9,7 @@ const dayLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC", weekday: "short", month: "short", day: "numeric"
 });
 let days = [];
+let checkedAt;
 
 function localFields(date) {
   const parts = Object.fromEntries(localClock.formatToParts(date).map(p => [p.type, p.value]));
@@ -84,13 +85,14 @@ async function refreshWeather() {
     const failed = results.filter(result => result.status === "rejected").length;
     if (failed === dates.length) {
       status.textContent = days.length
-        ? "The refresh failed. The table still shows the last successful check."
+        ? "The refresh failed. Showing the data last checked " + feedCheckTime.format(checkedAt) + " Madison time."
         : "Airport observations are unavailable. Try refreshing.";
       return;
     }
     days = results.map((result, index) => result.status === "fulfilled"
       ? result.value : {date: dates[index]});
-    status.textContent = "Checked " + madisonTime.format(Date.now()) + " Madison time." +
+    checkedAt = Date.now();
+    status.textContent = "Checked " + feedCheckTime.format(checkedAt) + " Madison time." +
       (failed ? " Data could not be retrieved for " + failed + " of 5 days." : "");
     renderWeather();
   } finally {
@@ -99,5 +101,4 @@ async function refreshWeather() {
 }
 
 byId("cold-threshold").addEventListener("change", renderWeather);
-byId("refresh-weather").addEventListener("click", refreshWeather);
-refreshWeather();
+scheduleFeedRefresh(byId("refresh-weather"), refreshWeather, hour, () => localFields(Date.now()).day);

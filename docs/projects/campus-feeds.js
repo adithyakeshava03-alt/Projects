@@ -21,3 +21,31 @@ function addRow(body, values) {
 
 const isFresh = (stamp, maxAge) => Number.isFinite(stamp) &&
   stamp <= Date.now() + 5 * 60 * 1000 && Date.now() - stamp <= maxAge;
+
+const feedCheckTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Chicago", dateStyle: "medium", timeStyle: "short"
+});
+
+function scheduleFeedRefresh(button, refresh, interval, periodKey = () => "") {
+  let lastAttempt;
+  let lastPeriod;
+
+  function run() {
+    if (button.disabled) return;
+    lastAttempt = Date.now();
+    lastPeriod = periodKey();
+    refresh();
+  }
+
+  function check() {
+    if (document.hidden) return;
+    if (lastAttempt === undefined || Date.now() - lastAttempt >= interval || periodKey() !== lastPeriod) {
+      run();
+    }
+  }
+
+  button.addEventListener("click", run);
+  document.addEventListener("visibilitychange", check);
+  setInterval(check, 60 * 1000);
+  check();
+}
