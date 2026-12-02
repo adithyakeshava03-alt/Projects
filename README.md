@@ -10,9 +10,9 @@ A collection of projects in data analysis, programming, and research.
 - [Checkout A/B Test](checkout-experiment/) · [Case study](https://adithyakeshava03-alt.github.io/Projects/projects/checkout-experiment.html)
 - [Warehouse Equipment Investment](capital-budgeting/) · [Interactive model](https://adithyakeshava03-alt.github.io/Projects/projects/warehouse-equipment.html)
 
-## Browser tools
+## Live campus tools
 
-- [Campus Shuttle Planner and Customer Review Triage](campus-routes-and-review-triage/) · [Open the live app](https://adithyakeshava03-alt.github.io/Projects/projects/campus-routes-and-review-triage.html)
+- [UW–Madison Bike and Dock Finder](https://adithyakeshava03-alt.github.io/Projects/projects/uw-campus-live.html#bikes) · [Campus Weather](https://adithyakeshava03-alt.github.io/Projects/projects/uw-campus-live.html#weather) · [Project documentation](uw-campus-live/)
 
 ## Personal portfolio
 
