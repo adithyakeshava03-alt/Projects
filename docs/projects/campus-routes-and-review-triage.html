@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Routes and Review Triage</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #152e2c;
+  --muted: #4c6460;
+  --border: #cddbd5;
+  --paper: #f4f8f5;
+  --green: #155747;
+  --soft: #e8f4ec;
+  font: 16px/1.5 "DM Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+main { max-width: 1080px; margin: auto; padding: clamp(20px, 5vw, 48px); }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.45rem); line-height: 1.06; letter-spacing: -.045em; }
+h2 { font-size: 1.4rem; letter-spacing: -.025em; }
+h3 { font-size: 1rem; }
+p { margin-top: 6px; }
+nav { display: flex; flex-wrap: wrap; gap: 18px; padding-block: 16px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+a { color: var(--green); font-weight: 700; text-underline-offset: 3px; }
+section { padding: clamp(16px, 3vw, 28px); margin-bottom: 18px; background: white; border: 1px solid var(--border); border-radius: 14px; }
+.columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.muted { color: var(--muted); }
+form { margin-top: 18px; }
+select,textarea,button { font: inherit; }
+select,textarea { width: 100%; padding: 10px 12px; border: 1px solid #819e94; border-radius: 7px; color: var(--ink); background: white; }
+label { display: block; font-weight: 650; }
+label select { display: block; margin-top: 5px; }
+fieldset { padding: 0; border: 0; margin: 14px 0; }
+legend { font-weight: 650; margin-bottom: 5px; }
+.checkbox-grid { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 3px; }
+.checkbox-grid label { display: flex; align-items: center; min-height: 36px; gap: 6px; font-size: .9rem; font-weight: 500; }
+.checkbox-grid input { accent-color: var(--green); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 11px; }
+button { padding: 8px 15px; border: 1px solid var(--green); border-radius: 7px; color: white; background: var(--green); font-weight: 650; min-height: 44px; }
+button.secondary { background: white; color: var(--green); }
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,input:focus-visible { outline: 3px solid #376fa2; outline-offset: 3px; }
+.route { background: var(--soft); padding: 15px; border-radius: 9px; }
+.route strong { display: block; margin-top: 2px; font-size: 1.25rem; }
+.route ol { margin: 7px 0 0; padding-left: 21px; }
+.route li + li { margin-top: 3px; }
+.route small { color: var(--muted); font-size: .85rem; }
+textarea { margin-top: 7px; min-height: 122px; resize: vertical; }
+#queue { margin: 10px 0 0; padding: 0; list-style: none; }
+#queue li { padding: 11px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+#queue p { margin-top: 2px; }
+.category { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: .88rem; font-weight: 700; background: #edf1f0; }
+.category.urgent { color: #79271c; background: #ffe8e1; }
+.category.followup { color: #6d4512; background: #fff1d5; }
+#queue-summary { margin-top: 15px; font-weight: 650; }
+.error { color: #79271c; }
+@media (max-width: 590px) { .columns { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+<header><a href="../#work">Back to selected work</a><h1>Campus Routes &amp;<br> Review Triage</h1></header>
+<nav aria-label="Tools"><a href="#shuttle">Shuttle planner</a><a href="#reviews">Review triage</a></nav>
+
+<section id="shuttle" aria-labelledby="shuttle-heading">
+  <h2 id="shuttle-heading">Campus shuttle planner</h2>
+  <p class="muted">Compare travel time and number of legs on a fictional campus shuttle network.</p>
+  <form id="route-form">
+    <div class="columns">
+      <label>From<select id="start"></select></label>
+      <label>To<select id="end"></select></label>
+    </div>
+    <fieldset><legend>Simulate closed stops</legend><div id="closures" class="checkbox-grid"></div></fieldset>
+  </form>
+  <p id="route-error" class="error" role="alert" hidden></p>
+  <div id="route-results" class="columns" aria-live="polite"></div>
+</section>
+
+<section id="reviews" aria-labelledby="reviews-heading">
+  <h2 id="reviews-heading">Customer review triage</h2>
+  <p class="muted" id="review-help">Paste one review per line. Add an optional rating as <strong>2 | Review text</strong>. Rules move billing issues and low ratings to the front.</p>
+  <form id="review-form">
+    <label for="review-input">Reviews</label>
+    <textarea id="review-input" maxlength="16000" aria-describedby="review-help" placeholder="Paste reviews here"></textarea>
+    <div class="actions"><button type="submit">Sort reviews</button><button type="button" id="sample" class="secondary">Load sample</button></div>
+  </form>
+  <p id="queue-summary" aria-live="polite"></p>
+  <ul id="queue" aria-label="Reviews in priority order"></ul>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const segments = [
+  ["Union South", "Engineering", 2],
+  ["Engineering", "University Ave", 3],
+  ["University Ave", "Memorial Union", 5],
+  ["Union South", "East Campus", 13],
+  ["East Campus", "Memorial Union", 5],
+  ["Engineering", "Camp Randall", 2],
+  ["Camp Randall", "Lakeshore", 3],
+  ["Lakeshore", "Dejope", 3],
+  ["Dejope", "Memorial Union", 6],
+  ["East Campus", "Capitol Square", 6],
+  ["University Ave", "Capitol Square", 10]
+];
+
+function makeGraph(links) {
+  const graph = new Map();
+  for (const [from, to, minutes] of links) {
+    if (!graph.has(from)) graph.set(from, new Map());
+    if (!graph.has(to)) graph.set(to, new Map());
+    graph.get(from).set(to, minutes);
+    graph.get(to).set(from, minutes);
+  }
+  return graph;
+}
+
+function traceRoute(previous, end) {
+  const route = [];
+  for (let stop = end; stop !== null; stop = previous.get(stop)) route.push(stop);
+  return route.reverse();
+}
+
+function fewestLegs(graph, start, end, closed) {
+  const queue = [start];
+  const previous = new Map([[start, null]]);
+  for (let i = 0; i < queue.length; i += 1) {
+    const stop = queue[i];
+    if (stop === end) return traceRoute(previous, end);
+    for (const next of graph.get(stop).keys()) {
+      if (closed.has(next) || previous.has(next)) continue;
+      previous.set(next, stop);
+      queue.push(next);
+    }
+  }
+  return null;
+}
+
+// On this small network, a linear scan finds the next closest unvisited stop.
+function fastestRoute(graph, start, end, closed) {
+  const remaining = new Set([...graph.keys()].filter(stop => !closed.has(stop)));
+  const times = new Map([[start, 0]]);
+  const previous = new Map([[start, null]]);
+  while (remaining.size) {
+    let nearest;
+    let minutes = Infinity;
+    for (const stop of remaining) {
+      const time = times.get(stop) ?? Infinity;
+      if (time < minutes) {
+        nearest = stop;
+        minutes = time;
+      }
+    }
+    if (nearest === undefined) return null;
+    if (nearest === end) return traceRoute(previous, end);
+    remaining.delete(nearest);
+    for (const [next, duration] of graph.get(nearest)) {
+      const candidate = minutes + duration;
+      if (remaining.has(next) && candidate < (times.get(next) ?? Infinity)) {
+        times.set(next, candidate);
+        previous.set(next, nearest);
+      }
+    }
+  }
+  return null;
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+const graph = makeGraph(segments);
+const startSelect = document.getElementById("start");
+const endSelect = document.getElementById("end");
+const closureList = document.getElementById("closures");
+const routeError = document.getElementById("route-error");
+const routeResults = document.getElementById("route-results");
+
+for (const stop of [...graph.keys()].sort()) {
+  startSelect.add(new Option(stop, stop));
+  endSelect.add(new Option(stop, stop));
+  const label = document.createElement("label");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.value = stop;
+  label.append(checkbox, stop);
+  closureList.append(label);
+}
+startSelect.value = "Union South";
+endSelect.value = "Memorial Union";
+
+function routeCard(title, path) {
+  const card = element("div", "", "route");
+  card.append(element("h3", title));
+  if (!path) {
+    card.append(element("p", "No route with the selected closures."));
+    return card;
+  }
+  let minutes = 0;
+  const list = document.createElement("ol");
+  path.forEach((stop, index) => {
+    const row = element("li", stop);
+    if (index > 0) {
+      const duration = graph.get(path[index - 1]).get(stop);
+      minutes += duration;
+      row.append(element("small", " · +" + duration + " min"));
+    }
+    list.append(row);
+  });
+  const legs = path.length - 1;
+  card.append(element("strong", minutes + " min · " + legs + (legs === 1 ? " leg" : " legs")), list);
+  return card;
+}
+
+function renderRoutes() {
+  const closed = new Set([...closureList.querySelectorAll(":checked")].map(input => input.value));
+  const start = startSelect.value;
+  const end = endSelect.value;
+  routeError.hidden = !closed.has(start) && !closed.has(end);
+  routeResults.replaceChildren();
+  if (!routeError.hidden) {
+    routeError.textContent = "Choose an open start and destination, or reopen the selected stop.";
+    return;
+  }
+  routeResults.append(
+    routeCard("Fastest route", fastestRoute(graph, start, end, closed)),
+    routeCard("Fewest legs", fewestLegs(graph, start, end, closed))
+  );
+}
+document.getElementById("route-form").addEventListener("change", renderRoutes);
+document.getElementById("route-form").addEventListener("submit", event => event.preventDefault());
+renderRoutes();
+
+const issueRules = [
+  {topic: "Billing or payment", phrases: ["charged twice", "double charged", "wrong charge", "payment failed", "refund missing", "never received my refund"], priority: 0},
+  {topic: "Delivery or fulfillment", phrases: ["never arrived", "wrong item", "package missing", "delivery late", "order missing"], priority: 1},
+  {topic: "Product or service", phrases: ["broken", "defective", "did not work", "stopped working", "rude"], priority: 1}
+];
+
+function triage(text) {
+  return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, index) => {
+    const rated = line.match(/^([1-5])\s*\|\s*(.+)$/);
+    const rating = rated ? Number(rated[1]) : null;
+    const review = rated ? rated[2].trim() : line;
+    const normalized = " " + review.toLowerCase().replace(/[’']/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim() + " ";
+    const matches = issueRules.flatMap(rule => {
+      const phrase = rule.phrases.find(term => normalized.includes(" " + term + " "));
+      return phrase ? [{topic: rule.topic, phrase, priority: rule.priority}] : [];
+    });
+    const priority = Math.min(rating !== null && rating <= 2 ? 1 : 2,
+      ...matches.map(match => match.priority));
+    const reasons = matches.map(match => match.topic + " · “" + match.phrase + "”");
+    if (rating !== null && rating <= 2) reasons.push("Low rating · " + rating + "/5");
+    return {index, review, rating, priority, reasons};
+  }).sort((a, b) => a.priority - b.priority || a.index - b.index);
+}
+
+const reviewInput = document.getElementById("review-input");
+const queue = document.getElementById("queue");
+const queueSummary = document.getElementById("queue-summary");
+const sampleReviews = [
+  "5 | The order arrived early and everything worked.",
+  "2 | My package never arrived.",
+  "4 | I was charged twice for the same order.",
+  "2 | I expected better from this order.",
+  "The headphones stopped working on day two."
+].join("\n");
+
+function renderQueue() {
+  const reviews = triage(reviewInput.value);
+  queue.replaceChildren();
+  if (!reviews.length) {
+    queueSummary.textContent = "Paste at least one review to sort the queue.";
+    return;
+  }
+  const flagged = reviews.filter(review => review.priority < 2).length;
+  queueSummary.textContent = flagged + " of " + reviews.length + " flagged for review";
+  for (const review of reviews) {
+    const item = document.createElement("li");
+    const names = ["Billing priority", "Follow up", "Routine"];
+    const classes = ["urgent", "followup", ""];
+    item.append(
+      element("span", names[review.priority], "category " + classes[review.priority]),
+      element("p", review.review),
+      element("p", review.reasons.join(" / ") || "No matching rule", "muted")
+    );
+    queue.append(item);
+  }
+}
+document.getElementById("review-form").addEventListener("submit", event => {
+  event.preventDefault();
+  renderQueue();
+});
+document.getElementById("sample").addEventListener("click", () => {
+  reviewInput.value = sampleReviews;
+  renderQueue();
+});
+reviewInput.value = sampleReviews;
+renderQueue();
+</script>
+</body>
+</html>
